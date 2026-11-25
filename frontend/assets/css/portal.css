@@ -1,0 +1,98 @@
+/* ==========================================================================
+   CUSTOMER PORTAL - PORTAL-SPECIFIC STYLES
+   --------------------------------------------------------------------------
+   Loaded after style.css and before dark.css, so dark.css keeps the final say
+   on themed surfaces. Only things Tailwind cannot express cleanly live here.
+
+   Contents:
+     1. Theme toggle button (matches the header pill)
+     2. Sidebar scrollbar + collapsed-rail handling
+     3. Fade-in used by auth error blocks
+     4. Reduced motion
+   ========================================================================== */
+
+
+/* ---- 1. Theme toggle button -------------------------------------------- */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.theme-toggle:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+html.dark .theme-toggle {
+    border-color: var(--dm-border, rgba(255, 255, 255, .11));
+    background: var(--dm-inset, #121213);
+    color: var(--dm-text-secondary, #C5C5C8);
+}
+
+html.dark .theme-toggle:hover {
+    background: var(--dm-hover, #262628);
+    color: #ffffff;
+}
+
+
+/* ---- 2. Sidebar --------------------------------------------------------- */
+/* The rail is collapsed to w-20 with overflow-x-hidden, so labels must never
+   widen it. A slim scrollbar keeps the nav usable when it overflows. */
+#sidebar nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, .35) transparent;
+}
+
+#sidebar nav::-webkit-scrollbar {
+    width: 6px;
+}
+
+#sidebar nav::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, .3);
+    border-radius: 9999px;
+}
+
+#sidebar nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* The toggle button lives in the header, which is rendered outside <aside>,
+   so the open/closed state is driven by a class on <html> as well as the
+   utility already on the element. Keeps the overlay in sync on resize. */
+@media (min-width: 768px) {
+    #sidebarOverlay {
+        display: none !important;
+    }
+}
+
+
+/* ---- 3. Fade-in (auth error block, banners) ---------------------------- */
+@keyframes portalFadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: portalFadeIn .25s ease-out both;
+}
+
+
+/* ---- 4. Reduced motion ------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in {
+        animation: none;
+    }
+
+    #sidebar,
+    #sidebar * {
+        transition-duration: 0ms !important;
+    }
+}

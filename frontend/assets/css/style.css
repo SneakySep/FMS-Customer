@@ -1,0 +1,261 @@
+/* ==========================================================================
+   PRIORITY HANDLING LOGISTICS SALES AGENT PORTAL - CUSTOM STYLES & ANIMATIONS
+   ========================================================================== */
+
+
+/* ==========================================================================
+   APP SHELL - STATIC SIDEBAR / SCROLLING MAIN
+   --------------------------------------------------------------------------
+   header.php locks <body> to viewport height (h-screen overflow-hidden) so
+   only <main> scrolls and the sidebar stays static. The 4 legacy customer
+   pages (bi_analytics, customer_sla, documents, notification) wrap the
+   sidebar + main in .app-container instead of being direct flex children of
+   <body>, so they need these rules to keep the same side-by-side shell and
+   their own internal scroll region.
+   ========================================================================== */
+.app-container {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.main-content {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow-y: auto;
+}
+
+/* Scroll Reveal Fade Animation */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Pulsing Glowing Indicator Animation */
+@keyframes pulseGlow {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(29, 46, 106, 0.7);
+    }
+    70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 10px rgba(29, 46, 106, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(29, 46, 106, 0);
+    }
+}
+
+.animate-pulse-glow {
+    animation: pulseGlow 2s infinite;
+}
+
+/* Leaflet Dark Map Overrides */
+.leaflet-container {
+    background: var(--dm-page) !important;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 10px !important;
+    padding: 2px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Modal Open Pointer Utilities */
+.modal-open {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* ==========================================================================
+   DARK MODE NORMALIZATION
+   Dashboards and the chat widget (plus JS-rendered tables, timeline and
+   chat bubbles) were authored with hardcoded light utilities (bg-white,
+   text-slate-900, border-gray-200, bg-[#f4f7fa], bg-gray-200, etc.) and no
+   dark: variants, so they stayed light in dark mode. This block remaps
+   those generic light utilities to the dark palette whenever <html>.dark
+   is present.
+
+   Intentionally NO !important: pages that already ship their own dark:
+   variants (e.g. settings.php) keep their styling because Tailwind's
+   generated dark: utilities are injected after this file and win on equal
+   specificity.
+   ========================================================================== */
+
+
+/* 1. Page / main canvas -------------------------------------------------- */
+html.dark body { background-color: var(--dm-page); color: var(--dm-text-secondary); }
+html.dark .bg-\[#f4f7fa\] { background-color: var(--dm-page); }
+
+/* 2. Generic white cards / containers ------------------------------------ */
+html.dark .bg-white { background-color: var(--dm-card); }
+html.dark .border-gray-200,
+html.dark .border-gray-200\/80 { border-color: var(--dm-border); }
+
+/* 3. Neutral light backgrounds (slate / stone / gray) -------------------- */
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/30,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/70 { background-color: var(--dm-inset); }
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/70,
+html.dark .bg-slate-100\/80 { background-color: var(--dm-card); }
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/50 { background-color: var(--dm-hover); }
+html.dark .bg-stone-200 { background-color: var(--dm-hover); }
+html.dark .bg-gray-50 { background-color: var(--dm-inset); }
+html.dark .bg-gray-200 { background-color: var(--dm-hover); }
+
+/* 4. Form inputs / selects authored with light fills --------------------- */
+html.dark input.bg-slate-50,
+html.dark select.bg-slate-50,
+html.dark input.bg-gray-50,
+html.dark select.bg-gray-50,
+html.dark input.bg-white,
+html.dark select.bg-white,
+html.dark textarea.bg-slate-50,
+html.dark textarea.bg-white { background-color: var(--dm-inset); border-color: var(--dm-border-strong); color: var(--dm-text); }
+html.dark input.bg-slate-50::placeholder,
+html.dark input.bg-gray-50::placeholder,
+html.dark textarea.bg-slate-50::placeholder { color: var(--dm-text-disabled); }
+
+/* 5. Borders & dividers -------------------------------------------------- */
+html.dark .border-gray-100 { border-color: var(--dm-border-subtle); }
+html.dark .border-gray-200 { border-color: var(--dm-border); }
+html.dark .border-gray-200\/80 { border-color: var(--dm-border); }
+html.dark .border-gray-300,
+html.dark .border-gray-300\/80 { border-color: var(--dm-border-strong); }
+html.dark .border-slate-100 { border-color: var(--dm-border-subtle); }
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80 { border-color: var(--dm-border); }
+html.dark .border-slate-300 { border-color: var(--dm-border-strong); }
+html.dark .divide-gray-100 > * + * { border-color: var(--dm-border-subtle); }
+html.dark .divide-gray-200 > * + * { border-color: var(--dm-border); }
+html.dark .divide-slate-100 > * + *,
+html.dark .divide-y.divide-slate-100 > * + * { border-color: var(--dm-border-subtle); }
+
+/* 6. Neutral text (slate / gray) ----------------------------------------- */
+html.dark .text-slate-900 { color: var(--dm-text); }
+html.dark .text-slate-800 { color: var(--dm-text-secondary); }
+html.dark .text-slate-700 { color: var(--dm-text-secondary); }
+html.dark .text-slate-600 { color: var(--dm-text-muted); }
+html.dark .text-slate-500 { color: var(--dm-text-muted); }
+html.dark .text-slate-400 { color: var(--dm-text-muted); }
+html.dark .text-gray-700 { color: var(--dm-text-secondary); }
+html.dark .text-gray-600 { color: var(--dm-text-secondary); }
+html.dark .text-gray-500 { color: var(--dm-text-muted); }
+html.dark .text-gray-400 { color: var(--dm-text-muted); }
+html.dark .text-gray-50 { color: var(--dm-text-secondary); }
+html.dark .text-slate-50 { color: var(--dm-text-secondary); }
+
+/* 7. Colored status pills -> alpha tints on the neutral surface ---------- */
+html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.12); }
+html.dark .bg-blue-100,
+html.dark .bg-blue-100\/70 { background-color: rgba(59, 130, 246, 0.18); }
+html.dark .text-blue-600 { color: #60a5fa; }
+html.dark .text-blue-700 { color: #93c5fd; }
+html.dark .border-blue-50 { border-color: rgba(59, 130, 246, 0.35); }
+html.dark .border-blue-100 { border-color: rgba(59, 130, 246, 0.40); }
+
+html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.12); }
+html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.18); }
+html.dark .text-emerald-600 { color: #34d399; }
+html.dark .text-emerald-700 { color: #6ee7b7; }
+html.dark .border-emerald-50 { border-color: rgba(16, 185, 129, 0.35); }
+html.dark .border-emerald-100 { border-color: rgba(16, 185, 129, 0.40); }
+
+html.dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.12); }
+html.dark .bg-red-100 { background-color: rgba(239, 68, 68, 0.18); }
+html.dark .text-red-600 { color: #f87171; }
+html.dark .text-red-700 { color: #fca5a5; }
+html.dark .border-red-50 { border-color: rgba(239, 68, 68, 0.35); }
+
+html.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.12); }
+html.dark .bg-rose-100 { background-color: rgba(244, 63, 94, 0.18); }
+html.dark .text-rose-600 { color: #fb7185; }
+html.dark .text-rose-700 { color: #fda4af; }
+
+html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.12); }
+html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.18); }
+html.dark .text-amber-600 { color: #fbbf24; }
+html.dark .text-amber-700 { color: #fcd34d; }
+html.dark .border-amber-200\/60 { border-color: rgba(245, 158, 11, 0.40); }
+
+html.dark .bg-sky-50 { background-color: rgba(14, 165, 233, 0.12); }
+html.dark .bg-sky-100 { background-color: rgba(14, 165, 233, 0.18); }
+html.dark .text-sky-600 { color: #38bdf8; }
+html.dark .text-sky-700 { color: #7dd3fc; }
+
+/* 8. Hover states -------------------------------------------------------- */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/50:hover { background-color: var(--dm-hover); }
+html.dark .hover\:bg-slate-100:hover { background-color: var(--dm-hover); }
+html.dark .hover\:bg-slate-200:hover { background-color: var(--dm-strong); }
+html.dark .hover\:bg-gray-50:hover { background-color: var(--dm-hover); }
+html.dark .hover\:bg-blue-50:hover,
+html.dark .hover\:bg-blue-50\/40:hover,
+html.dark .hover\:bg-blue-50\/50:hover { background-color: rgba(59, 130, 246, 0.16); }
+html.dark .hover\:bg-blue-100:hover { background-color: rgba(59, 130, 246, 0.22); }
+html.dark .hover\:text-slate-600:hover { color: var(--dm-text-secondary); }
+html.dark .hover\:text-amber-700:hover { color: #fcd34d; }
+html.dark .hover\:text-emerald-600:hover { color: #34d399; }
+html.dark .hover\:text-emerald-700:hover { color: #6ee7b7; }
+html.dark .hover\:text-red-400:hover { color: #fca5a5; }
+
+/* 9. Placeholder / ring extras ------------------------------------------- */
+html.dark .placeholder-slate-400::placeholder,
+html.dark .placeholder-slate-50::placeholder { color: var(--dm-text-disabled); }
+html.dark .ring-blue-50 { --tw-ring-color: rgba(59, 130, 246, 0.35); }
+html.dark .ring-emerald-50 { --tw-ring-color: rgba(16, 185, 129, 0.35); }
+
+/* ==========================================================================
+   CUSTOM SCROLLBAR
+   --------------------------------------------------------------------------
+   Horizontal scroll regions (sales Kanban board) and the scrollable analytics
+   containers use .custom-scrollbar. Previously referenced but never defined,
+   so they fell back to the OS scrollbar. Slim track, thumb that follows the
+   surface tone in both themes.
+   ========================================================================== */
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+html.dark .custom-scrollbar {
+    scrollbar-color: var(--dm-scrollbar) transparent;
+}
+
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--dm-scrollbar);
+}
+
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--dm-scrollbar-hover);
+}

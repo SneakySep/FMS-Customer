@@ -1,0 +1,18 @@
+# Normalise line endings in the repository. The working copy may use CRLF on
+# Windows; the committed files stay LF so diffs are stable across platforms.
+* text=auto eol=lf
+
+# Windows scripts are the exception: they need CRLF to run reliably.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets: never attempt to diff or convert these.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary

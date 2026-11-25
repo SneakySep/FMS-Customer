@@ -1,0 +1,35 @@
+## === Back end ======
+
+.env
+myvenv/
+
+## === Front end =====
+
+frontend/.env
+
+
+# Python cache files
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local artifacts and logs
+*.log
+*.tmp
+dev_token.txt
+
+# OS and editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+

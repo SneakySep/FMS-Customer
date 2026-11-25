@@ -1,0 +1,249 @@
+/* ==========================================================================
+   SYSTEM-WIDE DARK THEME — NEUTRAL GRAPHITE
+   --------------------------------------------------------------------------
+   Loaded LAST by src/includes/header.php and src/components/head.php, so its
+   html.dark rules win on equal specificity over Tailwind's generated utilities.
+
+   The palette is deliberately neutral (equal RGB channels) rather than navy.
+   Accent colours (indigo / emerald / amber / rose) remain the only hues; dark
+   surfaces stay graphite so status chips and charts read clearly.
+
+   Palette:
+     page        #0C0C0D   card/raised  #1A1A1C   inset  #121213
+     hover       #262628   strong       #303033   chrome #08080A
+     border      rgba(255,255,255,.11)  subtle .07  strong .17
+     text        #E7E7E9   secondary    #C5C5C8   muted  #909095
+   ========================================================================== */
+
+:root {
+    --dm-page:            #0C0C0D;
+    --dm-card:            #1A1A1C;
+    --dm-inset:           #121213;
+    --dm-hover:           #262628;
+    --dm-strong:          #303033;
+    --dm-chrome:          #08080A;
+    --dm-chrome-soft:     #0A0A0C;
+
+    --dm-border-subtle:   rgba(255, 255, 255, 0.07);
+    --dm-border:          rgba(255, 255, 255, 0.11);
+    --dm-border-strong:   rgba(255, 255, 255, 0.17);
+
+    --dm-text:            #E7E7E9;
+    --dm-text-secondary:  #C5C5C8;
+    --dm-text-muted:      #909095;
+    --dm-text-disabled:   #6E6E73;
+
+    --dm-scrollbar:       #303033;
+    --dm-scrollbar-hover: #3E3E42;
+    --dm-focus:           rgba(129, 140, 248, 0.55);
+}
+
+/* ---- 0. Canvas ---------------------------------------------------------- */
+html.dark { color-scheme: dark; }
+html.dark body { background-color: var(--dm-page); color: var(--dm-text-secondary); }
+
+/* Main content frames, including the uppercase bg-[#F8FAFC] used by every
+   portal <main>, plus the auth lightbg. Attribute selectors avoid escaping
+   the arbitrary-value class tokens. */
+html.dark [class~="bg-[#F8FAFC]"],
+html.dark [class~="bg-[#f8fafc]"],
+html.dark [class~="bg-[#f4f7fa]"],
+html.dark [class~="bg-[#F4F7FA]"] {
+    background-color: var(--dm-page);
+}
+
+/* ---- 1. White surfaces -------------------------------------------------- */
+html.dark .bg-white { background-color: var(--dm-card); }
+
+/* Admin editorial panels / chips / tracks */
+html.dark [class~="bg-[#F7F7F2]"],
+html.dark [class~="bg-[#F3F3EF]"],
+html.dark [class~="bg-[#F0F0EC]"] {
+    background-color: var(--dm-inset);
+}
+html.dark [class~="border-[#E5E5DF]"] {
+    border-color: var(--dm-border);
+}
+html.dark [class~="text-[#1A1A1A]"],
+html.dark [class~="text-[#111111]"] {
+    color: var(--dm-text);
+}
+
+/* ---- 2. Neutral light backgrounds --------------------------------------- */
+html.dark .bg-gray-50 { background-color: var(--dm-inset); }
+html.dark .bg-gray-100 { background-color: var(--dm-card); }
+html.dark .bg-gray-200 { background-color: var(--dm-hover); }
+html.dark .bg-gray-300 { background-color: var(--dm-strong); }
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/30,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70 { background-color: var(--dm-inset); }
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/70,
+html.dark .bg-slate-100\/80 { background-color: var(--dm-card); }
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/50,
+html.dark .bg-slate-200\/70 { background-color: var(--dm-hover); }
+html.dark .bg-slate-300 { background-color: var(--dm-strong); }
+
+html.dark .bg-stone-200 { background-color: var(--dm-hover); }
+
+html.dark .bg-zinc-50 { background-color: var(--dm-inset); }
+html.dark .bg-zinc-100 { background-color: var(--dm-card); }
+html.dark .bg-zinc-200 { background-color: var(--dm-hover); }
+
+html.dark .bg-neutral-50 { background-color: var(--dm-inset); }
+html.dark .bg-neutral-100 { background-color: var(--dm-card); }
+html.dark .bg-neutral-200 { background-color: var(--dm-hover); }
+
+/* A white card with a faint tint (e.g. bg-white/80) still needs a dark base,
+   but keep the faint sidebar/hero overlays alone (they are /5../20). */
+html.dark .bg-white\/70,
+html.dark .bg-white\/80,
+html.dark .bg-white\/90 { background-color: rgba(26, 26, 28, 0.9); }
+
+/* Tailwind's dark: surfaces use slate, which is blue-gray. Map them onto the
+   neutral graphite scale so individual views do not need a class migration.
+   The plain .bg-slate-900 rule keeps dark buttons visible on cards; the
+   [class*="dark:bg-slate-900"] rule is intentionally later so dark cards win. */
+html.dark .bg-slate-950 { background-color: var(--dm-page); }
+html.dark .bg-slate-900 { background-color: var(--dm-strong); }
+html.dark .bg-slate-800 { background-color: var(--dm-hover); }
+html.dark .bg-slate-700 { background-color: var(--dm-strong); }
+
+html.dark [class*="dark:bg-slate-950"] { background-color: var(--dm-page); }
+html.dark [class*="dark:bg-slate-900"] { background-color: var(--dm-card); }
+html.dark [class*="dark:bg-slate-800"] { background-color: var(--dm-hover); }
+html.dark [class*="dark:bg-slate-700"] { background-color: var(--dm-strong); }
+
+/* Opacity variants should stay translucent (empty tiles, nested rows). */
+html.dark [class*="dark:bg-slate-900/"] { background-color: rgba(26, 26, 28, 0.45); }
+html.dark [class*="dark:bg-slate-800/"] { background-color: rgba(38, 38, 40, 0.55); }
+html.dark [class*="dark:hover:bg-slate-800/"]:hover { background-color: rgba(38, 38, 40, 0.65); }
+html.dark [class*="dark:hover:bg-slate-700/"]:hover { background-color: rgba(48, 48, 51, 0.7); }
+
+html.dark [class*="dark:hover:bg-slate-800"]:hover,
+html.dark .hover\:bg-slate-800:hover { background-color: var(--dm-hover); }
+html.dark [class*="dark:hover:bg-slate-700"]:hover,
+html.dark .hover\:bg-slate-700:hover { background-color: var(--dm-strong); }
+
+/* Modal / drawer scrims: neutral black instead of blue-slate. */
+html.dark .bg-slate-900\/40,
+html.dark .bg-slate-900\/50,
+html.dark .bg-slate-900\/60,
+html.dark .bg-slate-900\/70,
+html.dark .bg-slate-900\/80 { background-color: rgba(0, 0, 0, 0.62); }
+html.dark .bg-slate-950\/60 { background-color: rgba(0, 0, 0, 0.72); }
+
+/* ---- 3. Borders & dividers ---------------------------------------------- */
+html.dark .border-gray-100 { border-color: var(--dm-border-subtle); }
+html.dark .border-gray-200,
+html.dark .border-gray-200\/80 { border-color: var(--dm-border); }
+html.dark .border-gray-300,
+html.dark .border-gray-300\/80 { border-color: var(--dm-border-strong); }
+html.dark .border-slate-100 { border-color: var(--dm-border-subtle); }
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80 { border-color: var(--dm-border); }
+html.dark .border-slate-300 { border-color: var(--dm-border-strong); }
+html.dark .border-stone-200 { border-color: var(--dm-border); }
+
+html.dark .border-slate-700,
+html.dark .border-slate-800,
+html.dark .border-slate-700\/60,
+html.dark .border-slate-800\/60 { border-color: var(--dm-border); }
+
+html.dark [class*="dark:border-slate-700"],
+html.dark [class*="dark:border-slate-800"] { border-color: var(--dm-border); }
+
+html.dark .divide-gray-100 > * + * { border-color: var(--dm-border-subtle); }
+html.dark .divide-gray-200 > * + * { border-color: var(--dm-border); }
+html.dark .divide-slate-100 > * + *,
+html.dark .divide-y.divide-slate-100 > * + * { border-color: var(--dm-border-subtle); }
+html.dark .divide-slate-200 > * + * { border-color: var(--dm-border); }
+html.dark .divide-slate-800 > * + *,
+html.dark [class*="dark:divide-slate-800"] > * + * { border-color: var(--dm-border-subtle); }
+
+/* ---- 4. Text ------------------------------------------------------------ */
+html.dark .text-black { color: var(--dm-text); }
+html.dark .text-gray-900 { color: var(--dm-text); }
+html.dark .text-gray-800 { color: var(--dm-text-secondary); }
+html.dark .text-gray-700 { color: var(--dm-text-secondary); }
+html.dark .text-gray-600 { color: var(--dm-text-muted); }
+html.dark .text-gray-500 { color: var(--dm-text-muted); }
+html.dark .text-gray-400 { color: var(--dm-text-muted); }
+
+html.dark .text-slate-900 { color: var(--dm-text); }
+html.dark .text-slate-800 { color: var(--dm-text-secondary); }
+html.dark .text-slate-700 { color: var(--dm-text-secondary); }
+html.dark .text-slate-600 { color: var(--dm-text-muted); }
+html.dark .text-slate-500 { color: var(--dm-text-muted); }
+html.dark .text-slate-400 { color: var(--dm-text-muted); }
+html.dark .text-slate-300 { color: var(--dm-text-secondary); }
+
+/* ---- 5. Forms ----------------------------------------------------------- */
+html.dark input.bg-slate-50,
+html.dark select.bg-slate-50,
+html.dark input.bg-gray-50,
+html.dark select.bg-gray-50,
+html.dark input.bg-gray-100,
+html.dark select.bg-gray-100,
+html.dark input.bg-white,
+html.dark select.bg-white,
+html.dark textarea.bg-slate-50,
+html.dark textarea.bg-white {
+    background-color: var(--dm-inset);
+    border-color: var(--dm-border-strong);
+    color: var(--dm-text);
+}
+html.dark input.bg-slate-50::placeholder,
+html.dark input.bg-gray-50::placeholder,
+html.dark input.bg-gray-100::placeholder,
+html.dark textarea.bg-slate-50::placeholder { color: var(--dm-text-disabled); }
+
+/* ---- 6. Hover states ---------------------------------------------------- */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/50:hover { background-color: var(--dm-hover); }
+html.dark .hover\:bg-slate-100:hover { background-color: var(--dm-hover); }
+html.dark .hover\:bg-slate-200:hover { background-color: var(--dm-strong); }
+html.dark .hover\:bg-gray-50:hover { background-color: var(--dm-hover); }
+html.dark .hover\:bg-gray-100:hover { background-color: var(--dm-hover); }
+html.dark .hover\:bg-gray-200:hover { background-color: var(--dm-strong); }
+html.dark .hover\:text-slate-600:hover { color: var(--dm-text-secondary); }
+html.dark .hover\:text-slate-700:hover { color: var(--dm-text); }
+
+/* ---- 7. Tables ---------------------------------------------------------- */
+html.dark thead.bg-gray-50 { background-color: var(--dm-inset); }
+html.dark tbody tr:hover { background-color: rgba(38, 38, 40, 0.6); }
+
+/* ---- 8. Remaining accent families (tabs, badges, links) ----------------- */
+/* Alpha tints let the neutral surface show through instead of reintroducing
+   a solid navy panel. */
+html.dark .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.12); }
+html.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.18); }
+html.dark .text-indigo-600 { color: #a5b4fc; }
+html.dark .text-indigo-700 { color: #c7d2fe; }
+html.dark .border-indigo-100,
+html.dark .border-indigo-200 { border-color: rgba(99, 102, 241, 0.40); }
+
+html.dark .bg-purple-50 { background-color: rgba(168, 85, 247, 0.12); }
+html.dark .bg-purple-100 { background-color: rgba(168, 85, 247, 0.18); }
+html.dark .text-purple-600 { color: #c4b5fd; }
+html.dark .text-purple-700 { color: #ddd6fe; }
+html.dark .border-purple-100,
+html.dark .border-purple-200 { border-color: rgba(168, 85, 247, 0.40); }
+
+html.dark .bg-teal-50 { background-color: rgba(20, 184, 166, 0.12); }
+html.dark .bg-teal-100 { background-color: rgba(20, 184, 166, 0.18); }
+html.dark .text-teal-600 { color: #5eead4; }
+html.dark .text-teal-700 { color: #99f6e4; }
+
+html.dark .bg-yellow-100 { background-color: rgba(234, 179, 8, 0.14); }
+html.dark .text-yellow-800 { color: #fde68a; }
+html.dark .border-yellow-300 { border-color: rgba(234, 179, 8, 0.45); }
+
+/* ---- 9. Shadows read heavier on dark; soften the biggest ones ----------- */
+html.dark .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+html.dark .shadow-md { box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.55); }
+html.dark .shadow-lg { box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.6); }

@@ -1,0 +1,161 @@
+# FMS Customer
+
+Customer-facing portal for **Priority Handling Logistics**: a server-rendered
+PHP front end backed by a FastAPI + Supabase API.
+
+A customer signs in and sees every request they have with the company, what
+needs their attention, and where each shipment stands — instead of emailing an
+agent.
+
+> **Status: pre-production.** Login is a development token shim and
+> per-customer scoping is not enforced yet. Read [Known gaps](#known-gaps)
+> before treating this as customer-ready.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| API | FastAPI, Uvicorn (Python 3.12+) |
+| Data | Supabase (PostgreSQL) |
+| Auth | Supabase-issued JWT, verified locally with HS256 |
+| Portal | PHP 8.2 + Apache, server-rendered |
+| Styling | Tailwind CSS (CDN), Inter, Font Awesome 6 |
+
+## Layout
+
+```
+.
+├─ app/                        FastAPI application
+│  ├─ main.py                  app, CORS, router wiring
+│  ├─ config/config.py         env-backed Settings (pydantic-settings)
+│  ├─ database/supabase.py     Supabase / Redis / Gemini clients
+│  ├─ middleware/security.py   JWT verification + role normalisation
+│  ├─ routes/                  health, customers, dashboard
+│  └─ schema/customer.py       response models
+├─ frontend/                   PHP portal (see frontend/README.md)
+│  ├─ login.php  logout.php
+│  ├─ src/controllers/         guard, fetch, expose variables
+│  ├─ src/views/               markup only, never fetch
+│  ├─ src/helpers/             format, api, jwt, guard, flash
+│  └─ assets/{css,js,image}
+├─ scripts/mint_dev_token.py   local development JWT
+├─ docker-compose.yml          portal container
+├─ requirements.txt
+└─ .env.example
+```
+
+## Quick start
+
+Requirements: **Python 3.12+** and **Docker Desktop**. PHP is only needed if
+you want to run the portal outside Docker.
+
+```powershell
+git clone https://github.com/SneakySep/FMS-Customer.git
+cd FMS-Customer
+
+# 1. Python environment
+python -m venv myvenv
+.\myvenv\Scripts\Activate.ps1      # macOS/Linux: source myvenv/bin/activate
+pip install -r requirements.txt
+
+# 2. Configuration (both files are gitignored)
+Copy-Item .env.example .env
+Copy-Item frontend/.env.example frontend/.env
+#    macOS/Linux: cp .env.example .env && cp frontend/.env.example frontend/.env
+#    Edit .env and fill in the Supabase, Redis, SMTP and Gemini values.
+
+# 3. API (terminal 1, from the repository root)
+uvicorn app.main:app --reload --port 8000
+
+# 4. Portal (terminal 2)
+docker compose up -d
+
+# 5. Sign in
+python scripts/mint_dev_token.py
+```
+
+Open <http://localhost:8080>, paste the token, and you are in. The API's
+interactive docs are at <http://localhost:8000/docs>.
+
+`app/config/config.py` reads `.env` from the **current working directory**, so
+start Uvicorn from the repository root.
+
+## Configuration
+
+### Backend — `.env`
+
+Every key is required; the app will not start until each has a value.
+
+| Key | Purpose |
+|---|---|
+| `SUPABASE_JWT_SECRET` | Verifies every Bearer token (HS256) |
+| `SUPABASE_URL_2` | Supabase project URL |
+| `SUPABASE_KEY_2` | Anon key (RLS-bound) |
+| `SUPABASE_SERVICE_KEY_2` | Service-role key — server-side only |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis token |
+| `SMTP_SENDER` | Notification sender address |
+| `SMTP_PASSWORD` | SMTP password |
+| `GEMINI_API_KEY` | Google Gemini key |
+
+### Portal — `frontend/.env`
+
+| Key | Default | Purpose |
+|---|---|---|
+| `APP_NAME` | `Priority Handling Customer Portal` | Browser title and sidebar brand |
+| `APP_TIMEZONE` | `Asia/Manila` | Timezone for rendered dates |
+| `PUBLIC_API_URL` | `http://localhost:8000` | API base for client-side fetches |
+| `INTERNAL_API_URL` | `http://host.docker.internal:8000` | API base for PHP cURL inside Docker |
+| `DEV_LOGIN_ENABLED` | `true` | Development token login shim |
+
+## API
+
+All `/api/v1/*` routes require `Authorization: Bearer <jwt>`.
+
+| Method | Path | Returns |
+|---|---|---|
+| `GET` | `/` | Service banner |
+| `GET` | `/health` | `{"status": "ok"}` |
+| `GET` | `/api/v1/customers` | Inquiries, newest first (`?status=`, `?search=`) |
+| `GET` | `/api/v1/customers/stats` | Total and per-status counts |
+| `GET` | `/api/v1/customers/{id}` | One inquiry |
+| `GET` | `/api/v1/customer/dashboard/campaigns` | Live promotions |
+
+`search` matches reference code, origin, destination, cargo, company, contact
+and email.
+
+## Features today
+
+- **Dashboard** — active / needs-attention / delivered / next-pickup KPIs, an
+  exception banner derived only from real data, server-side status filters and
+  search, clickable rows, mobile cards.
+- **Request detail** — five-step progress, route and cargo, estimate, assigned
+  agent, contact details and a copy-reference button.
+- **Promotions** — published, non-expired campaigns from the API.
+- **Dark mode**, responsive from 390px up.
+
+## Known gaps
+
+- **No per-customer scoping.** `inquiries.customer_id` is `NULL` on every row,
+  so the portal currently returns *all* inquiries, not the signed-in
+  customer's. This must be fixed in the schema and the query before a real
+  customer uses it.
+- **No customer accounts.** `frontend/login.php` accepts a development JWT.
+  Replace it when a `POST /api/v1/auth/login` endpoint exists.
+- **Shipments, bookings, quotes and documents** are sidebar "Soon" entries
+  because the backend endpoints do not exist yet.
+- **CORS is open** (`allow_origins=["*"]`) for local development. Restrict it
+  before deploying.
+
+## Contributing
+
+Keep the layering: controllers fetch and expose variables, views only render.
+Match the colour policy in [frontend/README.md](frontend/README.md) — one
+interactive blue, amber only for attention, no decorative accent families.
+
+CI lints every PHP file and byte-compiles the Python package on each push.
+
+## License
+
+Proprietary. © 2026 Priority Handling Logistics Inc. All rights reserved.
+See [LICENSE](LICENSE).
