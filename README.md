@@ -149,13 +149,28 @@ and email.
 - **CORS is open** (`allow_origins=["*"]`) for local development. Restrict it
   before deploying.
 
+## Tests
+
+Run the backend suite (from `backend-api/`, venv active):
+
+```powershell
+.\myvenv\Scripts\python.exe -m pytest app/test -v
+```
+
+Check every PHP file the way CI does:
+
+```powershell
+Get-ChildItem -Recurse frontend -Filter *.php | ForEach-Object { php -l $_.FullName }
+```
+
 ## Contributing
 
 Keep the layering: controllers fetch and expose variables, views only render.
 Match the colour policy in [frontend/README.md](frontend/README.md) — one
 interactive blue, amber only for attention, no decorative accent families.
 
-CI lints every PHP file and byte-compiles the Python package on each push.
+CI lints every PHP file, byte-compiles the Python package and runs the backend
+pytest suite on each push.
 
 ## License
 

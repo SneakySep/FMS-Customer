@@ -44,3 +44,17 @@ jobs:
 
     - name: Byte-compile the package
       run: python -m compileall -q app scripts
+
+    - name: Run Tests with Pytest
+      env:
+        SUPABASE_JWT_SECRET: "dummy-jwt-secret"
+        SUPABASE_URL_2: "https://dummy-url-2.supabase.co"
+        SUPABASE_KEY_2: "dummy-key-2"
+        SUPABASE_SERVICE_KEY_2: "dummy-service-key-2"
+        UPSTASH_REDIS_REST_URL: "https://dummy-redis.upstash.io"
+        UPSTASH_REDIS_REST_TOKEN: "dummy_token"
+        SMTP_SENDER: "test@gmail.com"
+        SMTP_PASSWORD: "testpassword"
+        GEMINI_API_KEY: "fake-gemini-api-key-for-testing"
+      run: |
+        python -m pytest app/test -v
