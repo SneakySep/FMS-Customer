@@ -2,7 +2,7 @@ services:
   # Service para sa FastAPI Backend
   backend:
     build: ./backend-api
-    container_name: crm_backend
+    container_name: customer_backend
     ports:
       - "8000:8000"
     volumes:
@@ -15,7 +15,7 @@ services:
   # Service para sa PHP Frontend
   frontend:
     build: ./frontend
-    container_name: crm_frontend
+    container_name: customer_frontend
     ports:
       - "8080:80"
     volumes:
