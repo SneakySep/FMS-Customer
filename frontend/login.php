@@ -147,7 +147,7 @@ require_once SRC_ROOT . '/controllers/auth/login_controller.php';
                         <i class="fa-solid fa-key mr-1"></i> Mint a token
                     </p>
                     <p class="text-[11px] text-slate-400 leading-relaxed">
-                        From the repo root, with the venv active:
+                        From backend-api/, with the venv active:
                     </p>
                     <code class="mt-2 block font-mono text-[10.5px] text-blue-300 bg-black/40 border border-white/10 rounded-lg px-3 py-2 overflow-x-auto whitespace-nowrap">
                         python scripts/mint_dev_token.py

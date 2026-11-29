@@ -48,8 +48,9 @@ function env($key, $default = null) {
     return $value;
 }
 
-// Server-side (PHP cURL) base URL. Inside Docker this points at the host.
-define('INTERNAL_API_URL', env('INTERNAL_API_URL', 'http://host.docker.internal:8000'));
+// Server-side (PHP cURL) base URL. Inside Docker Compose this is the backend
+// service name; running PHP on the host instead? Use http://127.0.0.1:8000.
+define('INTERNAL_API_URL', env('INTERNAL_API_URL', 'http://backend:8000'));
 
 // Browser-side base URL for any client-side fetch.
 define('PUBLIC_API_URL', env('PUBLIC_API_URL', 'http://localhost:8000'));

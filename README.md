@@ -25,23 +25,25 @@ agent.
 
 ```
 .
-├─ app/                        FastAPI application
-│  ├─ main.py                  app, CORS, router wiring
-│  ├─ config/config.py         env-backed Settings (pydantic-settings)
-│  ├─ database/supabase.py     Supabase / Redis / Gemini clients
-│  ├─ middleware/security.py   JWT verification + role normalisation
-│  ├─ routes/                  health, customers, dashboard
-│  └─ schema/customer.py       response models
+├─ backend-api/                FastAPI application
+│  ├─ app/
+│  │  ├─ main.py               app, CORS, router wiring
+│  │  ├─ config/config.py      env-backed Settings (pydantic-settings)
+│  │  ├─ database/supabase.py  Supabase / Redis / Gemini clients
+│  │  ├─ middleware/security.py JWT verification + role normalisation
+│  │  ├─ routes/               health, customers, dashboard
+│  │  └─ schema/customer.py    response models
+│  ├─ scripts/mint_dev_token.py local development JWT
+│  ├─ Dockerfile
+│  ├─ requirements.txt
+│  └─ .env.example
 ├─ frontend/                   PHP portal (see frontend/README.md)
 │  ├─ login.php  logout.php
 │  ├─ src/controllers/         guard, fetch, expose variables
 │  ├─ src/views/               markup only, never fetch
 │  ├─ src/helpers/             format, api, jwt, guard, flash
 │  └─ assets/{css,js,image}
-├─ scripts/mint_dev_token.py   local development JWT
-├─ docker-compose.yml          portal container
-├─ requirements.txt
-└─ .env.example
+└─ docker-compose.yml          backend + portal stack
 ```
 
 ## Quick start
@@ -53,36 +55,36 @@ you want to run the portal outside Docker.
 git clone https://github.com/SneakySep/FMS-Customer.git
 cd FMS-Customer
 
-# 1. Python environment
+# 1. Python environment (lives inside backend-api/)
+cd backend-api
 python -m venv myvenv
 .\myvenv\Scripts\Activate.ps1      # macOS/Linux: source myvenv/bin/activate
 pip install -r requirements.txt
 
 # 2. Configuration (both files are gitignored)
 Copy-Item .env.example .env
-Copy-Item frontend/.env.example frontend/.env
-#    macOS/Linux: cp .env.example .env && cp frontend/.env.example frontend/.env
+Copy-Item ../frontend/.env.example ../frontend/.env
+#    macOS/Linux: cp .env.example .env && cp ../frontend/.env.example ../frontend/.env
 #    Edit .env and fill in the Supabase, Redis, SMTP and Gemini values.
 
-# 3. API (terminal 1, from the repository root)
-uvicorn app.main:app --reload --port 8000
+# 3. Stack (from the repository root: builds the API + portal containers)
+cd ..
+docker compose up --build -d
 
-# 4. Portal (terminal 2)
-docker compose up -d
-
-# 5. Sign in
+# 4. Sign in
+cd backend-api
 python scripts/mint_dev_token.py
 ```
 
 Open <http://localhost:8080>, paste the token, and you are in. The API's
 interactive docs are at <http://localhost:8000/docs>.
 
-`app/config/config.py` reads `.env` from the **current working directory**, so
-start Uvicorn from the repository root.
+`backend-api/app/config/config.py` reads `.env` from the **current working
+directory**, so start Uvicorn from `backend-api/`.
 
 ## Configuration
 
-### Backend — `.env`
+### Backend — `backend-api/.env`
 
 Every key is required; the app will not start until each has a value.
 
@@ -105,7 +107,7 @@ Every key is required; the app will not start until each has a value.
 | `APP_NAME` | `Priority Handling Customer Portal` | Browser title and sidebar brand |
 | `APP_TIMEZONE` | `Asia/Manila` | Timezone for rendered dates |
 | `PUBLIC_API_URL` | `http://localhost:8000` | API base for client-side fetches |
-| `INTERNAL_API_URL` | `http://host.docker.internal:8000` | API base for PHP cURL inside Docker |
+| `INTERNAL_API_URL` | `http://backend:8000` | API base for PHP cURL inside Docker |
 | `DEV_LOGIN_ENABLED` | `true` | Development token login shim |
 
 ## API

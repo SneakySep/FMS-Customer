@@ -1,17 +1,21 @@
-# Customer portal runtime.
-#
-# The FastAPI backend is expected to be running on the host at :8000 (from
-# ./myvenv, e.g. `uvicorn app.main:app --port 8000`). The portal container
-# reaches it through host.docker.internal.
-#
-#   docker compose up -d
-#
-#   The API itself runs on the host; see the note at the bottom of this file.
-#
 services:
+  # Service para sa FastAPI Backend
+  backend:
+    build: ./backend-api
+    container_name: crm_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend-api:/app
+    env_file:
+      - ./backend-api/.env
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  # Service para sa PHP Frontend
   frontend:
     build: ./frontend
-    container_name: portal_frontend
+    container_name: crm_frontend
     ports:
       - "8080:80"
     volumes:
@@ -19,16 +23,8 @@ services:
       - ./frontend/docker/php-dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
     env_file:
       # Optional so a fresh clone starts without copying the example first.
-      # frontend/src/config/config.php falls back to sensible localhost values.
+      # frontend/src/config/config.php falls back to sensible defaults.
       - path: ./frontend/.env
         required: false
-    # Linux hosts do not resolve host.docker.internal by default; Docker Desktop
-    # for Windows does, where host-gateway is a harmless no-op.
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    restart: unless-stopped
-
-# The FastAPI backend is not containerised here on purpose: it already runs
-# from ./myvenv against the same .env, and a second copy on :8000 would clash.
-# Start it with:
-#   .\myvenv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      - backend

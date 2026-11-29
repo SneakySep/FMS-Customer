@@ -8,14 +8,19 @@ FastAPI backend and exposes variables. Views never fetch.
 ## Run it
 
 ```powershell
-# 1. API (repo root, venv active)
-.\myvenv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-
-# 2. Portal (repo root)
-docker compose up -d
+# From the repository root — builds and starts the API + portal containers.
+docker compose up --build -d
 ```
 
 Open <http://localhost:8080> → redirects to `/login.php`.
+
+Prefer running the API on the host for auto-reload? Stop the Compose backend
+first (`docker compose stop backend`), then start it yourself from `backend-api/`:
+
+```powershell
+# From backend-api/, venv active
+.\myvenv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
 
 ## Sign in
 
@@ -23,6 +28,7 @@ Customer accounts do not exist yet, so login is a **development token shim**
 (`DEV_LOGIN_ENABLED=true` in `frontend/.env`). Mint a token and paste it:
 
 ```powershell
+# from backend-api/
 .\myvenv\Scripts\python.exe scripts\mint_dev_token.py
 ```
 

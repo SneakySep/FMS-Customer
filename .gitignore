@@ -1,35 +1,38 @@
-## === Back end ======
-
+# Environment files
 .env
-myvenv/
+.env.*
+!.env.example
+!**/.env.example
 
-## === Front end =====
-
-frontend/.env
-
-
-# Python cache files
-**/__pycache__/
+# Python
+__pycache__/
 *.py[cod]
+*.pyo
 *$py.class
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-
-# Virtual environments
+myvenv/
 .venv/
 venv/
 
-# Local artifacts and logs
-*.log
-*.tmp
-dev_token.txt
+# PHP / Node dependencies
+node_modules/
+vendor/
 
-# OS and editor cruft
+# IDE / OS files
+.idea/
 .DS_Store
 Thumbs.db
 desktop.ini
-.idea/
-.vscode/
+*.log
+*.tmp
 *.swp
 
+# Local artifacts
+dev_token.txt
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db

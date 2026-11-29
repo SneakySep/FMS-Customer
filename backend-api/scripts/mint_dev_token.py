@@ -4,7 +4,7 @@ The portal has no customer accounts yet, so `frontend/login.php` accepts a
 token instead of an email + password. This script signs one with the same
 secret the API verifies against, so the token is genuinely valid.
 
-Usage (from the repo root, with the venv active):
+Usage (from backend-api/, with the venv active):
 
     python scripts/mint_dev_token.py
     python scripts/mint_dev_token.py --email juan@acme.test --days 1
@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 # Running `python scripts/mint_dev_token.py` puts scripts/ on sys.path, not the
-# repo root, so `app` would not import. Anchor the import path explicitly.
+# backend root, so `app` would not import. Anchor the import path explicitly.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import jwt
