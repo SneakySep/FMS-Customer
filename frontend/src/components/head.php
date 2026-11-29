@@ -24,5 +24,7 @@
 <link rel="stylesheet" href="/assets/css/style.css">
 <link rel="stylesheet" href="/assets/css/portal.css">
 <link rel="stylesheet" href="/assets/css/dark.css">
+<!-- Public page token layer; loaded last so it owns the landing palette. -->
+<link rel="stylesheet" href="/assets/css/landing.css">
 
 <?php include_once __DIR__ . '/../includes/tailwind_config.php'; ?>

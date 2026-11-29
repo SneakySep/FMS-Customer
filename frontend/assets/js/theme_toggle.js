@@ -36,9 +36,23 @@
     }
 
     function paintIcon() {
-        var icon = document.querySelector('[data-theme-icon]');
-        if (!icon) return;
-        icon.className = isDark() ? 'fa-solid fa-sun text-[13px]' : 'fa-solid fa-moon text-[13px]';
+        var icons = document.querySelectorAll('[data-theme-icon]');
+        var dark = isDark();
+
+        for (var i = 0; i < icons.length; i++) {
+            var icon = icons[i];
+            icon.className = dark ? 'fa-solid fa-sun text-[13px]' : 'fa-solid fa-moon text-[13px]';
+
+            // Keep the containing control honest for screen readers: expose the
+            // current state and describe the action the click will take.
+            var btn = icon.closest('button');
+            if (btn) {
+                btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+            }
+        }
     }
 
     function notify() {
