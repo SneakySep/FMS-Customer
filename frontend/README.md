@@ -40,7 +40,7 @@ returned 200 to a protected endpoint with it. Replace `login.php` +
 
 | URL | Controller | State |
 |---|---|---|
-| `/login.php` | `controllers/auth/login_controller.php` | dev shim |
+| `/login.php` | `controllers/auth/login_controller.php` | dev shim + landing |
 | `/logout.php` | `controllers/auth/logout_controller.php` | done |
 | `/src/views/customer/components/Overview/dashboard.php` | `controllers/customer/dashboard_controller.php` | done |
 | `/src/views/customer/components/Requests/request_detail.php?id=<uuid>` | `controllers/customer/request_detail_controller.php` | done |
@@ -124,7 +124,7 @@ frontend/
 ├─ docker/php-dev.ini          # mounted by compose, not baked into the image
 └─ src/
    ├─ bootstrap.php            # SRC_ROOT / FRONTEND_ROOT
-   ├─ components/              # head, top_header, footer, auth/error_handling
+   ├─ components/              # head, top_header, footer, auth/, landing/
    ├─ config/                  # .env loader, API endpoint map
    ├─ controllers/auth|customer
    ├─ helpers/                 # api_helper, guard, jwt, flash, format
@@ -141,4 +141,13 @@ frontend/
   Freight. Fine for development; compile a stylesheet before production.
 - Dark mode: `.dark` on `<html>`, applied pre-paint by `includes/theme_boot.php`,
   palette in `assets/css/dark.css`.
+- The public landing/sign-in page (`login.php`) is **dark-first**, so it does not
+  rely on the slate remap in `dark.css`. It owns its palette through the
+  `lp-*` tokens in `assets/css/landing.css` (light in `:root`, dark in
+  `html.dark`) and carries the shared theme toggle, writing the same `ph-theme`
+  key so the choice follows the user into the portal.
+- Landing sections live in `src/components/landing/` (`top_nav`, `capabilities`,
+  `walkthrough`, `coming_soon`, `closing_cta`) and are included by `login.php`.
+  Page-only behaviour (`Paste`/`Clear`, the JWT hint, the submit loading state)
+  is in `assets/js/login.js`; the theme switch is `assets/js/theme_toggle.js`.
 - `frontend/.env` is gitignored; `.env.example` documents every key.

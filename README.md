@@ -41,8 +41,9 @@ agent.
 │  ├─ login.php  logout.php
 │  ├─ src/controllers/         guard, fetch, expose variables
 │  ├─ src/views/               markup only, never fetch
+│  ├─ src/components/landing/  public sign-in page sections
 │  ├─ src/helpers/             format, api, jwt, guard, flash
-│  └─ assets/{css,js,image}
+│  └─ assets/{css,js,image}    includes landing.css + login.js
 └─ docker-compose.yml          backend + portal stack
 ```
 
@@ -134,6 +135,9 @@ and email.
 - **Request detail** — five-step progress, route and cargo, estimate, assigned
   agent, contact details and a copy-reference button.
 - **Promotions** — published, non-expired campaigns from the API.
+- **Landing / sign-in page** — the sign-in screen doubles as a capability
+  walkthrough (capabilities, UI mocks, roadmap), dark-first with a light/dark
+  toggle that shares the portal's `ph-theme` choice.
 - **Dark mode**, responsive from 390px up.
 
 ## Known gaps
