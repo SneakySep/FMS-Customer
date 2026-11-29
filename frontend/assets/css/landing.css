@@ -1,0 +1,229 @@
+/* ==========================================================================
+   PUBLIC LANDING / SIGN-IN PAGE — DUAL-THEME TOKENS
+   --------------------------------------------------------------------------
+   The authenticated portal is light-first and leans on dark.css to remap its
+   slate utilities under html.dark. The public login page is the opposite: it is
+   dark-first, with a photographic hero, so it gets its own token layer here.
+
+   Why not Tailwind `dark:` variants? dark.css remaps .bg-white / .text-slate-*
+   / .border-slate-* under html.dark at a specificity (html.dark .bg-white =
+   0-2-1) that beats a generated `.dark .dark\:bg-white` (0-2-0). A utility pair
+   like `bg-white dark:bg-[#08080A]` therefore resolves to the wrong colour. Named
+   lp-* classes are not targeted by dark.css, so they cannot fight it.
+
+   Loaded after style.css / portal.css / dark.css by src/components/head.php.
+
+   The hero BRAND PANEL stays dark in both themes on purpose: it is a photograph
+   with a colour wash, not chrome, so its markup keeps its own dark classes.
+   ========================================================================== */
+
+/* ---- 1. Palette --------------------------------------------------------- */
+:root {
+    --lp-page:      #F8FAFC;   /* page canvas                          */
+    --lp-panel:     #FFFFFF;   /* alternating section band             */
+    --lp-card:      #FFFFFF;   /* card / raised surface                */
+    --lp-border:    #E2E8F0;   /* card border                          */
+    --lp-hairline:  #F1F5F9;   /* dividers, section rules              */
+    --lp-heading:   #0F172A;   /* headings                             */
+    --lp-text:      #475569;   /* body copy                            */
+    --lp-muted:     #64748B;   /* secondary / fine print               */
+    --lp-faint:     #94A3B8;   /* icons and decoration only            */
+    --lp-accent:    #0066FF;   /* the one interactive blue             */
+    --lp-accent-h:  #0052CC;
+
+    --lp-att-bg:    #FFFBEB;                     /* amber-50              */
+    --lp-att-border: rgba(245, 158, 11, 0.35);   /* amber-500 tint        */
+    --lp-att-text:  #B45309;                     /* amber-700             */
+    --lp-att-soft:  #92400E;                     /* amber-800             */
+
+    --lp-shadow:    0 12px 30px -12px rgba(15, 23, 42, 0.28);
+
+    --lp-nav:       rgba(248, 250, 252, 0.80);   /* translucent sticky bar */
+}
+
+html.dark {
+    --lp-page:      #08080A;
+    --lp-panel:     #0C0C0D;
+    --lp-card:      rgba(255, 255, 255, 0.03);
+    --lp-border:    rgba(255, 255, 255, 0.10);
+    --lp-hairline:  rgba(255, 255, 255, 0.06);
+    --lp-heading:   #FFFFFF;
+    --lp-text:      #C5C5C8;
+    --lp-muted:     #909095;
+    --lp-faint:     #6E6E73;
+    --lp-accent:    #60A5FA;   /* blue-400: legible on near-black       */
+    --lp-accent-h:  #FFFFFF;
+
+    --lp-att-bg:    rgba(245, 158, 11, 0.07);
+    --lp-att-border: rgba(251, 191, 36, 0.30);
+    --lp-att-text:  #FCD34D;   /* amber-300                             */
+    --lp-att-soft:  rgba(253, 230, 138, 0.80);
+
+    --lp-shadow:    0 18px 40px -18px rgba(0, 0, 0, 0.65);
+
+    --lp-nav:       rgba(8, 8, 10, 0.72);
+}
+
+/* ---- 2. Surfaces -------------------------------------------------------- */
+.lp-page {
+    background-color: var(--lp-page);
+    color: var(--lp-text);
+}
+/* `html.dark body` (0-1-2) would otherwise win over a bare .lp-page on <body>. */
+html.dark .lp-page {
+    background-color: var(--lp-page);
+    color: var(--lp-text);
+}
+
+.lp-panel { background-color: var(--lp-panel); }
+
+.lp-card {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+    transition: border-color .15s ease, background-color .15s ease;
+}
+.lp-card-interactive:hover {
+    border-color: var(--lp-accent);
+    box-shadow: var(--lp-shadow);
+}
+
+.lp-mock {
+    background-color: var(--lp-panel);
+    border-color: var(--lp-border);
+    box-shadow: var(--lp-shadow);
+}
+
+/* A small pill: promo tags, the "Soon" chip, the mock status badge. */
+.lp-chip {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+}
+
+/* ---- 3. Rules, dividers, lines ----------------------------------------- */
+.lp-hairline { border-color: var(--lp-hairline); }
+.lp-line     { background-color: var(--lp-hairline); }
+
+/* ---- 4. Text roles ------------------------------------------------------ */
+.lp-heading { color: var(--lp-heading); }
+.lp-text    { color: var(--lp-text); }
+.lp-muted   { color: var(--lp-muted); }
+.lp-faint   { color: var(--lp-faint); }
+.lp-accent  { color: var(--lp-accent); }
+
+.lp-link { color: var(--lp-accent); transition: color .15s ease; }
+.lp-link:hover { color: var(--lp-accent-h); }
+
+/* ---- 5. Attention (amber) — the only hue besides blue/emerald ----------- */
+.lp-attention {
+    background-color: var(--lp-att-bg);
+    border-color: var(--lp-att-border);
+}
+.lp-attention-text { color: var(--lp-att-text); }
+.lp-attention-soft { color: var(--lp-att-soft); }
+
+/* ---- 6. Forms ----------------------------------------------------------- */
+.lp-input {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+    color: var(--lp-heading);
+}
+.lp-input::placeholder { color: var(--lp-faint); }
+
+.lp-code {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+    color: var(--lp-accent);
+}
+html.dark .lp-code { background-color: rgba(0, 0, 0, 0.40); }
+
+/* ---- 7. Mock progress steps -------------------------------------------- */
+.lp-step-done {
+    background-color: var(--lp-accent);
+    border-color: var(--lp-accent);
+    color: #FFFFFF;
+}
+.lp-step-current {
+    background-color: var(--lp-panel);
+    border-color: var(--lp-accent);
+    color: var(--lp-accent);
+}
+.lp-step-todo {
+    background-color: var(--lp-panel);
+    border-color: var(--lp-border);
+    color: var(--lp-muted);
+}
+
+/* ---- 8. Theme toggle (overrides .theme-toggle from portal.css) ---------- */
+.lp-toggle {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+    color: var(--lp-muted);
+    box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.35);
+}
+.lp-toggle:hover {
+    color: var(--lp-accent);
+    border-color: var(--lp-accent);
+}
+html.dark .lp-toggle {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+    color: var(--lp-text);
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.7);
+}
+html.dark .lp-toggle:hover {
+    color: #FFFFFF;
+    border-color: var(--lp-border);
+}
+
+/* ---- 9. Sticky top nav -------------------------------------------------- */
+.lp-nav {
+    background-color: var(--lp-nav);
+    border-color: var(--lp-hairline);
+    -webkit-backdrop-filter: saturate(150%) blur(12px);
+    backdrop-filter: saturate(150%) blur(12px);
+}
+.lp-navlink { color: var(--lp-text); transition: color .15s ease; }
+.lp-navlink:hover { color: var(--lp-heading); }
+
+/* ---- 10. Sign-in card --------------------------------------------------- */
+.lp-signin-card {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+    box-shadow: var(--lp-shadow);
+}
+
+/* Small inline actions (Paste / Clear) and the live field hint. */
+.lp-tool {
+    color: var(--lp-muted);
+    transition: color .15s ease;
+}
+.lp-tool:hover { color: var(--lp-accent); }
+.lp-tool:disabled { opacity: .45; cursor: not-allowed; }
+
+.lp-hint { color: var(--lp-muted); }
+.lp-hint-ok   { color: #059669; }
+.lp-hint-warn { color: var(--lp-att-text); }
+html.dark .lp-hint-ok { color: #34D399; }
+
+/* ---- 11. Closing CTA ---------------------------------------------------- */
+.lp-cta {
+    background-color: var(--lp-card);
+    border-color: var(--lp-border);
+    box-shadow: var(--lp-shadow);
+}
+
+/* ---- 12. Focus visibility ---------------------------------------------- */
+/* The codebase ships no focus-visible styles; give the public page a clear,
+   theme-aware ring for keyboard users. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--lp-accent);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+}
+
+/* ---- 13. Motion --------------------------------------------------------- */
+/* Honour prefers-reduced-motion instead of an unconditional scroll-smooth. */
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
