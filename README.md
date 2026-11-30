@@ -109,16 +109,19 @@ Every key is required; the app will not start until each has a value.
 | `APP_TIMEZONE` | `Asia/Manila` | Timezone for rendered dates |
 | `PUBLIC_API_URL` | `http://localhost:8000` | API base for client-side fetches |
 | `INTERNAL_API_URL` | `http://backend:8000` | API base for PHP cURL inside Docker |
-| `DEV_LOGIN_ENABLED` | `true` | Development token login shim |
 
 ## API
 
-All `/api/v1/*` routes require `Authorization: Bearer <jwt>`.
+All `/api/v1/*` routes require `Authorization: Bearer <jwt>` **except** the
+three auth endpoints below, which are public.
 
 | Method | Path | Returns |
 |---|---|---|
 | `GET` | `/` | Service banner |
 | `GET` | `/health` | `{"status": "ok"}` |
+| `POST` | `/api/v1/auth/login` | Verifies email/password, emails an OTP |
+| `POST` | `/api/v1/auth/verify-otp` | Verifies the OTP, returns the session JWT |
+| `POST` | `/api/v1/auth/resend-otp` | Re-sends the OTP (30s cooldown) |
 | `GET` | `/api/v1/customers` | Inquiries, newest first (`?status=`, `?search=`) |
 | `GET` | `/api/v1/customers/stats` | Total and per-status counts |
 | `GET` | `/api/v1/customers/{id}` | One inquiry |
@@ -135,9 +138,11 @@ and email.
 - **Request detail** — five-step progress, route and cargo, estimate, assigned
   agent, contact details and a copy-reference button.
 - **Promotions** — published, non-expired campaigns from the API.
-- **Landing / sign-in page** — the sign-in screen doubles as a capability
-  walkthrough (capabilities, UI mocks, roadmap), dark-first with a light/dark
-  toggle that shares the portal's `ph-theme` choice.
+- **Sign-in** — email + password, backed by the customer accounts the Super Admin
+  provisions, with a one-time code by email, a resend button with a cooldown, and
+  a 15-minute lockout after repeated failures. The sign-in page doubles as a
+  capability walkthrough (capabilities, UI mocks, roadmap), dark-first with a
+  light/dark toggle that shares the portal's `ph-theme` choice.
 - **Dark mode**, responsive from 390px up.
 
 ## Known gaps
@@ -146,8 +151,6 @@ and email.
   so the portal currently returns *all* inquiries, not the signed-in
   customer's. This must be fixed in the schema and the query before a real
   customer uses it.
-- **No customer accounts.** `frontend/login.php` accepts a development JWT.
-  Replace it when a `POST /api/v1/auth/login` endpoint exists.
 - **Shipments, bookings, quotes and documents** are sidebar "Soon" entries
   because the backend endpoints do not exist yet.
 - **CORS is open** (`allow_origins=["*"]`) for local development. Restrict it

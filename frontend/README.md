@@ -24,23 +24,36 @@ first (`docker compose stop backend`), then start it yourself from `backend-api/
 
 ## Sign in
 
-Customer accounts do not exist yet, so login is a **development token shim**
-(`DEV_LOGIN_ENABLED=true` in `frontend/.env`). Mint a token and paste it:
+Login is a real email + password flow backed by the portal API, mirroring
+Freight:
 
-```powershell
-# from backend-api/
-.\myvenv\Scripts\python.exe scripts\mint_dev_token.py
-```
+1. `login.php` posts the credentials to `POST /api/v1/auth/login`.
+2. The backend verifies them with Supabase Auth and emails a 6-digit OTP.
+3. `otp_verification.php` posts the code to `POST /api/v1/auth/verify-otp`,
+   which returns the signed session token.
 
-The shim decodes the JWT for display only; the token is trusted because the API
-returned 200 to a protected endpoint with it. Replace `login.php` +
-`src/controllers/auth/login_controller.php` when a real auth endpoint lands.
+Customer accounts are provisioned by the Super Admin in the Freight console
+(the "Create Account" action on a pending ticket), which creates the Supabase
+Auth user and the matching `customer_profiles` row. Both projects share the same
+Supabase project, so the portal authenticates those accounts directly.
+
+Too many failed attempts locks the email for 15 minutes (`account_locked.php`);
+the code can be re-sent from the verification screen.
+
+> In development the OTP is also printed to the backend logs, so you can sign in
+> even when SMTP is unavailable:
+>
+> ```powershell
+> docker compose logs -f backend   # look for "DEBUG OTP"
+> ```
 
 ## Pages
 
 | URL | Controller | State |
 |---|---|---|
-| `/login.php` | `controllers/auth/login_controller.php` | dev shim + landing |
+| `/login.php` | `controllers/auth/login_controller.php` | email + password |
+| `/otp_verification.php` | `controllers/auth/otp_controller.php` | one-time code |
+| `/account_locked.php` | — | lockout notice |
 | `/logout.php` | `controllers/auth/logout_controller.php` | done |
 | `/src/views/customer/components/Overview/dashboard.php` | `controllers/customer/dashboard_controller.php` | done |
 | `/src/views/customer/components/Requests/request_detail.php?id=<uuid>` | `controllers/customer/request_detail_controller.php` | done |
@@ -148,6 +161,8 @@ frontend/
   key so the choice follows the user into the portal.
 - Landing sections live in `src/components/landing/` (`top_nav`, `capabilities`,
   `walkthrough`, `coming_soon`, `closing_cta`) and are included by `login.php`.
-  Page-only behaviour (`Paste`/`Clear`, the JWT hint, the submit loading state)
-  is in `assets/js/login.js`; the theme switch is `assets/js/theme_toggle.js`.
+  The auth pages (`login.php`, `otp_verification.php`, `account_locked.php`) all
+  reuse the `lp-*` palette. Page behaviour is in `assets/js/login.js` (password
+  toggle, submit state) and `assets/js/otp.js` (digit-only input, resend
+  cooldown); the theme switch is `assets/js/theme_toggle.js`.
 - `frontend/.env` is gitignored; `.env.example` documents every key.
