@@ -8,6 +8,11 @@
 
 if (!defined('API_ENDPOINTS')) {
     define('API_ENDPOINTS', [
+        // ---- Authentication -----------------------------------------------
+        'auth.login'      => '/api/v1/auth/login',
+        'auth.verify_otp' => '/api/v1/auth/verify-otp',
+        'auth.resend_otp' => '/api/v1/auth/resend-otp',
+
         // ---- Customer requests (inquiries) --------------------------------
         'customers.list'  => '/api/v1/customers',
         'customers.stats' => '/api/v1/customers/stats',

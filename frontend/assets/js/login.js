@@ -3,95 +3,52 @@
  *
  * Kept out of login.php so the markup stays readable. Everything here is
  * progressive: with JS disabled the form still submits and the server still
- * validates, and the submit button is never disabled in the HTML.
+ * validates.
  *
- *   - autofocus the token field on large screens (not on mobile, where it would
+ *   - autofocus the email field on large screens (not on mobile, where it would
  *     force the keyboard open)
- *   - Paste / Clear helpers around the field
- *   - a live, non-blocking "does this look like a JWT" hint
+ *   - password show / hide toggle
  *   - a submit loading state so the server round-trip gives feedback
  */
 (function (window, document) {
     'use strict';
 
-    var form      = document.getElementById('loginForm');
+    var form = document.getElementById('loginForm');
     if (!form) return;
 
-    var field     = document.getElementById('access_token');
-    var submit    = document.getElementById('loginSubmit');
-    var hint      = document.getElementById('tokenHint');
-    var pasteBtn  = document.getElementById('tokenPaste');
-    var clearBtn  = document.getElementById('tokenClear');
+    var emailField    = document.getElementById('email');
+    var passwordField = document.getElementById('password');
+    var submit        = document.getElementById('loginSubmit');
+    var toggle        = document.getElementById('passwordToggle');
+    var toggleIcon    = document.querySelector('[data-password-icon]');
 
-    function looksLikeJwt(value) {
-        return value !== '' && value.split('.').length === 3;
+    // Autofocus only where there is room for it, so mobile does not open the
+    // keyboard the moment the page loads.
+    if (emailField && window.matchMedia && window.matchMedia('(min-width: 1024px)').matches) {
+        emailField.focus();
     }
 
-    function refresh() {
-        var value = (field.value || '').trim();
+    if (toggle && passwordField) {
+        toggle.addEventListener('click', function () {
+            var show = passwordField.type === 'password';
 
-        if (submit)   submit.disabled = value === '';
-        if (clearBtn) clearBtn.disabled = value === '';
+            passwordField.type = show ? 'text' : 'password';
+            toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+            toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
 
-        if (hint) {
-            hint.classList.remove('lp-hint-ok', 'lp-hint-warn');
-
-            if (value === '') {
-                hint.textContent = 'Paste the token printed by the mint script.';
-            } else if (looksLikeJwt(value)) {
-                hint.textContent = 'Looks like a JWT.';
-                hint.classList.add('lp-hint-ok');
-            } else {
-                hint.textContent = 'A JWT has three dot-separated parts.';
-                hint.classList.add('lp-hint-warn');
+            if (toggleIcon) {
+                toggleIcon.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
             }
-        }
-    }
 
-    if (field) {
-        field.addEventListener('input', refresh);
-
-        // Autofocus only where there is room for it, so mobile does not open
-        // the keyboard the moment the page loads.
-        if (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches) {
-            field.focus();
-        }
-    }
-
-    if (pasteBtn && field) {
-        if (navigator.clipboard && navigator.clipboard.readText) {
-            pasteBtn.addEventListener('click', function () {
-                navigator.clipboard.readText().then(function (text) {
-                    field.value = (text || '').trim();
-                    refresh();
-                    field.focus();
-                }).catch(function () {
-                    field.focus();
-                });
-            });
-        } else {
-            pasteBtn.remove();
-        }
-    }
-
-    if (clearBtn && field) {
-        clearBtn.addEventListener('click', function () {
-            field.value = '';
-            refresh();
-            field.focus();
+            passwordField.focus();
         });
     }
 
     form.addEventListener('submit', function () {
-        // Only take over once the token is plausibly well-formed; otherwise let
-        // the server return its specific message.
-        if (!field || !looksLikeJwt((field.value || '').trim())) return;
         if (!submit) return;
 
         submit.disabled = true;
         submit.setAttribute('aria-busy', 'true');
-        submit.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs" aria-hidden="true"></i> Verifying...';
+        submit.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs" aria-hidden="true"></i> Signing in...';
     });
-
-    refresh();
 })(window, document);

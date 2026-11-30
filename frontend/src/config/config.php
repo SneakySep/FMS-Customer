@@ -63,6 +63,3 @@ define('APP_NAME', env('APP_NAME', 'Priority Handling Customer Portal'));
 // Display timezone. The API stores UTC; every date the portal renders is
 // converted to Philippine time here so "Created 2h ago" is not off by 8 hours.
 date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Manila'));
-
-// Local-only login shim. Never leave this enabled on a public deployment.
-define('DEV_LOGIN_ENABLED', filter_var(env('DEV_LOGIN_ENABLED', 'true'), FILTER_VALIDATE_BOOLEAN));

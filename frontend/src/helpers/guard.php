@@ -2,9 +2,9 @@
 /**
  * Shared session guard for controllers.
  *
- * The dev login shim already proves the token against the API before storing
- * it, so pages only need to know that a session token exists. Role gating
- * arrives with real customer accounts.
+ * The login flow only stores a token after the backend verifies the password
+ * and the one-time code, so pages only need to know that a session token
+ * exists.
  */
 
 if (session_status() === PHP_SESSION_NONE) {

@@ -1,7 +1,7 @@
 <?php
 /**
- * Account bar. Expects $firstName, $sessionEmail, $sessionRole, $accountAgent,
- * $tokenExpiresAt from the dashboard controller.
+ * Account bar. Expects $firstName, $sessionEmail, $sessionRole and
+ * $accountAgent from the dashboard controller.
  *
  * A slim identity bar, not a card with forms: the account manager is the piece
  * a customer actually needs, and it comes from assigned_agent_name on their own
@@ -39,18 +39,5 @@ $initials = initials_from($sessionEmail);
                 <p class="mt-1 text-xs font-semibold text-slate-500">Assigned per request</p>
             <?php endif; ?>
         </div>
-
-        <?php if (DEV_LOGIN_ENABLED): ?>
-            <div class="hidden sm:block w-px h-9 bg-slate-100 shrink-0"></div>
-
-            <div class="min-w-0 sm:w-44">
-                <p class="text-[9px] font-bold uppercase tracking-wider text-amber-600">Preview session</p>
-                <p class="mt-1 text-[11px] font-semibold text-slate-600">
-                    <?= $tokenExpiresAt
-                        ? 'Token expires ' . htmlspecialchars(format_date(date('c', (int) $tokenExpiresAt), 'M j'))
-                        : 'Dev token' ?>
-                </p>
-            </div>
-        <?php endif; ?>
     </div>
 </section>

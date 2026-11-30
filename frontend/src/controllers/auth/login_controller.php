@@ -1,13 +1,10 @@
 <?php
 /**
- * Dev login shim.
+ * Customer sign-in.
  *
- * There are no customer accounts in the database yet, so this screen accepts a
- * JWT minted by the backend, proves it against a real protected endpoint, and
- * only then stores it in the PHP session. It is not a replacement for a login
- * endpoint — when one exists, this controller is replaced, not extended.
- *
- * Enabled only while DEV_LOGIN_ENABLED=true in frontend/.env.
+ * Mirrors the Freight (CRM) login: the email and password are verified by the
+ * portal backend, which then emails a one-time code. The session token is only
+ * issued after the code is verified — see otp_controller.php.
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -18,9 +15,9 @@ require_once dirname(__DIR__, 2) . '/bootstrap.php';
 require_once SRC_ROOT . '/config/config.php';
 require_once SRC_ROOT . '/config/api_endpoints.php';
 require_once SRC_ROOT . '/helpers/api_helper.php';
-require_once SRC_ROOT . '/helpers/jwt.php';
 
 $error = null;
+$email = '';
 
 // Already signed in: no reason to show the form again.
 if (!empty($_SESSION['access_token']) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -29,55 +26,47 @@ if (!empty($_SESSION['access_token']) && $_SERVER['REQUEST_METHOD'] !== 'POST') 
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $token = trim((string) ($_POST['access_token'] ?? ''));
+    $email    = trim((string) ($_POST['email'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
 
-    if (!DEV_LOGIN_ENABLED) {
-        $error = 'Dev login is disabled. Set DEV_LOGIN_ENABLED=true in frontend/.env to use it locally.';
-    } elseif ($token === '') {
-        $error = 'Paste an access token to continue.';
-    } elseif (count(explode('.', $token)) !== 3) {
-        $error = 'That does not look like a JWT. It should have three dot-separated parts.';
+    if ($email === '' || $password === '') {
+        $error = 'Email and Password should not be empty.';
     } else {
-        $payload = jwt_payload($token);
+        $response = make_api_request(
+            api_endpoint('auth.login'),
+            'POST',
+            ['email' => $email, 'password' => $password]
+        );
 
-        if ($payload === null) {
-            $error = 'The token payload could not be decoded.';
-        } elseif (isset($payload['exp']) && (int) $payload['exp'] < time()) {
-            $error = 'This token expired on ' . date('M j, Y g:i A', (int) $payload['exp']) . '. Mint a fresh one.';
-        } else {
-            // The signature is verified by the API, not here. A 200 from a
-            // protected route means the backend accepted this exact token.
-            $probe = make_api_request(
-                api_endpoint('customers.stats'),
-                'GET',
-                null,
-                false,
-                ['Authorization: Bearer ' . $token]
-            );
+        // 403 Forbidden -> account is temporarily locked out.
+        if ($response['status_code'] === 403) {
+            $_SESSION['lockout_email'] = $email;
+            header('Location: /account_locked.php');
+            exit();
+        }
 
-            if ($probe['status_code'] === 200) {
-                $email = (string) ($payload['email'] ?? $payload['sub'] ?? 'customer');
+        // Correct credentials: the backend has emailed an OTP.
+        if ($response['status_code'] === 200 && !empty($response['data']['requires_otp'])) {
+            $_SESSION['temp_email'] = $email;
+            header('Location: /otp_verification.php');
+            exit();
+        }
 
-                session_regenerate_id(true);
+        $detail = $response['data']['detail'] ?? $response['error'] ?? null;
 
-                $_SESSION['access_token']     = $token;
-                $_SESSION['user_id']          = (string) ($payload['sub'] ?? '');
-                $_SESSION['email']            = $email;
-                $_SESSION['role']             = (string) ($payload['role'] ?? 'customer');
-                $_SESSION['token_expires_at'] = isset($payload['exp']) ? (int) $payload['exp'] : null;
-                $_SESSION['login_at']         = time();
-
-                header('Location: /src/views/customer/components/Overview/dashboard.php');
+        if (is_array($detail)) {
+            $error = $detail[0]['msg'] ?? 'Invalid email or password.';
+        } elseif (is_string($detail) && $detail !== '') {
+            // The backend may return a plain "locked" notice instead of a 403.
+            if (stripos($detail, 'locked') !== false) {
+                $_SESSION['lockout_email'] = $email;
+                header('Location: /account_locked.php');
                 exit();
             }
 
-            if ($probe['status_code'] === 401 || $probe['status_code'] === 403) {
-                $error = 'The backend rejected this token. It may be signed with a different secret or already revoked.';
-            } elseif (!empty($probe['error'])) {
-                $error = (string) $probe['error'];
-            } else {
-                $error = 'The token could not be verified (HTTP ' . $probe['status_code'] . ').';
-            }
+            $error = $detail;
+        } else {
+            $error = 'Invalid email or password.';
         }
     }
 }

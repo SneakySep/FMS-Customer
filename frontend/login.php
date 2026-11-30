@@ -2,13 +2,12 @@
 /**
  * Sign-in page, doubling as the portal's landing page.
  *
- * Screen one is the sign-in card: paste a JWT, the backend verifies it, the
- * portal stores it in the session. Below the fold the same scroll shows what the
- * portal can do — capabilities, a mock walkthrough, the roadmap and a closing
- * call to action.
- *
- * No password field because no customer accounts exist yet. Replace with a real
- * login flow once POST /api/v1/auth/login exists.
+ * Screen one is the sign-in card: the customer enters the email and password
+ * from their account credentials, the backend verifies them and emails a
+ * one-time code, and the session token is only granted after that code is
+ * verified (see otp_controller.php). Below the fold the same scroll shows what
+ * the portal can do — capabilities, a mock walkthrough, the roadmap and a
+ * closing call to action.
  */
 
 $page_title = 'Sign in';
@@ -125,75 +124,76 @@ require_once SRC_ROOT . '/controllers/auth/login_controller.php';
 
                 <h2 class="text-2xl font-bold lp-heading tracking-tight">Sign in</h2>
                 <p class="mt-1.5 text-xs lp-text leading-relaxed">
-                    Customer accounts aren't live yet. For now, this portal accepts a
-                    development access token.
+                    Use the email address and password from your account credentials.
                 </p>
 
                 <div class="mt-6">
                     <?php include SRC_ROOT . '/components/auth/error_handling.php'; ?>
                 </div>
 
-                <?php if (!DEV_LOGIN_ENABLED): ?>
-                    <div class="p-4 rounded-xl border lp-attention lp-attention-text text-xs leading-relaxed">
-                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>
-                        Dev login is disabled. Set <code class="font-mono lp-attention-soft">DEV_LOGIN_ENABLED=true</code>
-                        in <code class="font-mono lp-attention-soft">frontend/.env</code> to use this screen.
-                    </div>
-                <?php else: ?>
-                    <form id="loginForm" method="post" action="/login.php#signin" class="space-y-4" autocomplete="off">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="access_token" class="block text-[10px] font-bold uppercase tracking-wider lp-muted">
-                                    Access token
-                                </label>
-                                <div class="flex items-center gap-2.5 text-[10px] font-semibold">
-                                    <button type="button" id="tokenPaste" class="lp-tool">Paste</button>
-                                    <button type="button" id="tokenClear" class="lp-tool">Clear</button>
-                                </div>
-                            </div>
-                            <textarea
-                                id="access_token"
-                                name="access_token"
-                                rows="5"
+                <form id="loginForm" method="post" action="/login.php#signin" class="space-y-4" autocomplete="off">
+                    <div>
+                        <label for="email" class="block text-[10px] font-bold uppercase tracking-wider lp-muted mb-2">
+                            Email address
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center lp-muted text-[11px]">
+                                <i class="fa-solid fa-envelope"></i>
+                            </span>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
                                 required
-                                spellcheck="false"
-                                aria-describedby="tokenHint"
-                                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                                class="w-full lp-input border rounded-xl px-3.5 py-3 text-[11px] leading-relaxed font-mono focus:outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20 transition resize-none break-all"
-                            ><?= htmlspecialchars($_POST['access_token'] ?? '') ?></textarea>
-                            <p id="tokenHint" class="mt-2 text-[10px] lp-hint leading-relaxed">
-                                Paste the token printed by the mint script.
-                            </p>
+                                autocomplete="username"
+                                placeholder="name@company.com"
+                                value="<?= htmlspecialchars($email ?? '') ?>"
+                                class="w-full lp-input border rounded-xl pl-10 pr-3.5 py-3 text-xs focus:outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20 transition"
+                            >
                         </div>
-
-                        <button
-                            id="loginSubmit"
-                            type="submit"
-                            class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                            <i class="fa-solid fa-arrow-right-to-bracket text-xs" aria-hidden="true"></i>
-                            Open portal
-                        </button>
-                    </form>
-
-                    <div class="mt-6 p-4 rounded-xl lp-card border">
-                        <p class="text-[10px] font-bold uppercase tracking-wider lp-muted mb-2">
-                            <i class="fa-solid fa-key mr-1"></i> Mint a token
-                        </p>
-                        <p class="text-[11px] lp-text leading-relaxed">
-                            From backend-api/, with the venv active:
-                        </p>
-                        <code class="mt-2 block font-mono text-[10.5px] lp-code border rounded-lg px-3 py-2 overflow-x-auto whitespace-nowrap">
-                            python scripts/mint_dev_token.py
-                        </code>
-                        <p class="mt-2 text-[10px] lp-muted leading-relaxed">
-                            Tokens are signed with the API's secret and last 7 days by default.
-                        </p>
                     </div>
-                <?php endif; ?>
+
+                    <div>
+                        <label for="password" class="block text-[10px] font-bold uppercase tracking-wider lp-muted mb-2">
+                            Password
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center lp-muted text-[11px]">
+                                <i class="fa-solid fa-key"></i>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                required
+                                autocomplete="current-password"
+                                placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                                class="w-full lp-input border rounded-xl pl-10 pr-11 py-3 text-xs focus:outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20 transition"
+                            >
+                            <button
+                                type="button"
+                                id="passwordToggle"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center lp-muted hover:text-blue-400 text-[11px] transition"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                <i class="fa-solid fa-eye" data-password-icon></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button
+                        id="loginSubmit"
+                        type="submit"
+                        class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-darkblue text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        <i class="fa-solid fa-arrow-right-to-bracket text-xs" aria-hidden="true"></i>
+                        Sign in
+                    </button>
+                </form>
 
                 <p class="mt-6 text-[10px] lp-muted leading-relaxed text-center">
-                    Local development only. This screen is disabled in production builds.
+                    Need an account? Contact your Priority Handling representative.
                 </p>
             </div>
         </div>
