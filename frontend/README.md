@@ -94,39 +94,48 @@ company/contact.
 > account" is currently every inquiry. Per-customer scoping has to land in the
 > backend before this portal is shown to a real customer.
 
-## Colour policy
+## Colour and type system
 
-The palette is borrowed from Freight (near-black rail, near-white page, graphite
-dark ramp) but the accent layer is deliberately smaller than Freight's, which
-carries seven accent families. Here there are three roles and no others:
+Every page loads `assets/css/tokens.css` **first** (portal and auth). Components
+consume the tokens through `includes/tailwind_config.php`; they never hardcode a
+hex or reach for a raw `slate-*` utility in new work.
 
-| Role | Value | Where it may appear |
+| Layer | Weight | Tokens |
 |---|---|---|
-| Action | `#0066FF` / hover `#0052CC` (`brand-blue`) | links, primary buttons, active nav, current step, focus rings |
-| Attention | amber text on `bg-amber-50`, dot `bg-amber-500` | the attention banner, passed pickup dates, and the single tinted status chip |
-| Complete | dot `bg-emerald-500` only | delivered |
+| Neutral field | 60% | `--c-canvas`, `--c-surface`, `--c-inset`, `--c-border*` |
+| Chrome | 30% | `--c-chrome*` (sidebar, footer in dark, fixed dark surfaces) |
+| Action + state | 10% | `--c-action*`, semantic badge tints |
 
-Everything else is slate. Rose is reserved for failed API calls and the logout
-confirm — never content.
+Status is a **tone**, not a class string chosen in the view.
+`inquiry_status_meta()` returns `label`, `tone` and `icon`; the `.badge`
+component in `portal.css` maps the tone onto one token family.
+
+| Freight state | Tone |
+|---|---|
+| Delivered / closed won | `success` |
+| In transit, booked, in review, contacted | `info` |
+| Quote ready, negotiating, awaiting docs/carrier | `warning` |
+| Overdue pickup, delayed, customs hold | `critical` |
+| New, cancelled, closed-lost | `neutral` |
 
 Rules that keep it from drifting back:
 
 1. **Colour means state, never category.** A hue that does not change when the
    data changes is decoration and should not be there.
-2. **Status is a neutral chip plus a dot.** `inquiry_status_meta()` in
-   `src/helpers/format.php` is the single source; only `attention` is tinted.
-3. **KPI icons are monochrome.** The amber ring on *Needs your input* is the
-   only colour in the strip.
-4. **One interactive blue.** No `sky`, `indigo`, `violet`, `purple` or `teal`
-   anywhere — a grep for them in `frontend/src` should return nothing.
-5. **Nothing below `slate-500` for text a customer reads.** `slate-400`/`300`
-   are for icons and other decoration only.
-6. **No gradients** except a photograph with a colour wash over it (login), the
-   way Freight does it.
+2. **Icon + label + tint, never colour alone.** Every badge keeps its text, so
+   meaning survives colour-blindness and greyscale printing.
+3. **Overdue is critical, not warning.** `row_tone` drives the table's 3px rail;
+   `status_tone` drives the badge. A red badge always says "Pickup overdue",
+   never paints the word "In transit" red.
+4. **Type floor: 12px content, 11px uppercase labels, 13px table primary.**
+   Money, references and counts use `tabular-nums slashed-zero`.
+5. **Every text pair is >= 4.5:1 in both themes**, placeholders included. The
+   ratios live beside the values in `tokens.css`.
+6. **No `dark:` variants in new components.** `html.dark` swaps token values, so
+   a component is authored once.
 
-Dark mode needs no per-element work: `assets/css/dark.css` remaps the slate
-classes globally, so a neutral chip and a `slate-500` label both resolve to the
-graphite ramp automatically.
+`assets/css/dark.css` remains only as a compatibility shim for legacy slate
+markup. New work must not add to it.
 
 ## Layout
 
@@ -152,8 +161,12 @@ frontend/
 
 - Tailwind (CDN), FontAwesome 6 and Inter come from public CDNs, matching
   Freight. Fine for development; compile a stylesheet before production.
-- Dark mode: `.dark` on `<html>`, applied pre-paint by `includes/theme_boot.php`,
-  palette in `assets/css/dark.css`.
+- Dark mode: `.dark` on `<html>`, applied pre-paint by `includes/theme_boot.php`.
+  The palette lives in `assets/css/tokens.css`; `assets/css/dark.css` is a
+  compatibility shim for legacy slate markup only.
+- `assets/css/tokens.css` loads first on every page and is the single source of
+  colour, type-size and geometry values. Tailwind's config maps to it, so
+  `bg-surface`, `text-ink-muted`, `border-line` etc. resolve per theme.
 - The public landing/sign-in page (`login.php`) is **dark-first**, so it does not
   rely on the slate remap in `dark.css`. It owns its palette through the
   `lp-*` tokens in `assets/css/landing.css` (light in `:root`, dark in

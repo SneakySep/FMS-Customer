@@ -4,39 +4,27 @@ $displayName = $displayName ?? 'Customer';
 $initials = $initials ?? 'CU';
 ?>
 <!-- TOP NAVIGATION HEADER -->
-<header class="w-full bg-white border-b border-slate-200/80 px-6 py-3 mb-6 shadow-md shadow-slate-200/60 relative z-20 dark:bg-slate-900 dark:border-slate-700">
+<header class="relative z-20 mb-6 w-full border-b border-line bg-surface px-4 py-3 sm:px-6">
     <div class="flex items-center justify-between gap-4">
 
         <!-- LEFT: mobile toggle + page title -->
-        <div class="flex items-center gap-4">
+        <div class="flex min-w-0 items-center gap-3">
             <button
                 type="button"
                 onclick="toggleSidebar()"
-                class="md:hidden text-slate-600 hover:text-slate-900 p-1.5 rounded-lg bg-slate-100 border border-slate-200 transition shrink-0 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                class="shrink-0 rounded-lg border border-line bg-inset p-1.5 text-ink-mid transition-colors hover:bg-surface hover:text-ink md:hidden"
                 aria-label="Toggle sidebar"
             >
-                <i class="fa-solid fa-bars text-sm"></i>
+                <i class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
             </button>
 
-            <span class="text-sm font-bold text-slate-800 whitespace-nowrap dark:text-white">
+            <h2 class="truncate text-[13px] font-semibold text-ink">
                 <?= htmlspecialchars($pageTitle) ?>
-            </span>
+            </h2>
         </div>
 
-        <!-- RIGHT: search, theme, clock, avatar -->
-        <div class="flex items-center gap-3 shrink-0">
-            <form action="/src/views/customer/components/Overview/dashboard.php" method="get"
-                  class="relative flex items-center" role="search">
-                <input
-                    type="text"
-                    name="search"
-                    value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
-                    placeholder="Search requests..."
-                    aria-label="Search requests"
-                    class="w-10 focus:w-48 sm:focus:w-64 transition-all duration-300 ease-in-out bg-slate-50 hover:bg-slate-100 focus:bg-white text-xs text-slate-800 placeholder-slate-400 pl-8 pr-3 py-1.5 rounded-full border border-slate-200 focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-blue-500/20 cursor-pointer focus:cursor-text dark:bg-slate-800 dark:text-white dark:border-slate-700"
-                />
-                <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3 pointer-events-none"></i>
-            </form>
+        <!-- RIGHT: theme, clock, avatar -->
+        <div class="flex shrink-0 items-center gap-2">
 
             <button
                 type="button"
@@ -45,19 +33,26 @@ $initials = $initials ?? 'CU';
                 title="Toggle dark mode"
                 aria-label="Toggle dark mode"
             >
-                <i class="fa-solid fa-moon text-[13px]" data-theme-icon></i>
+                <i class="fa-solid fa-moon text-[13px]" data-theme-icon aria-hidden="true"></i>
             </button>
 
-            <div class="flex items-center bg-slate-100 border border-slate-200/80 rounded-full p-0.5 sm:pl-3 sm:pr-1 sm:py-1 gap-2.5 text-xs font-semibold text-slate-700 shadow-xs dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
-                <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-slate-600 dark:text-slate-400">
-                    <i class="fa-regular fa-clock text-[10px] text-slate-400"></i>
+            <div class="hidden items-center gap-2.5 rounded-full border border-line bg-inset p-0.5 pl-3 pr-1 py-1 text-[11px] font-medium text-ink-mid sm:flex">
+                <span class="flex items-center gap-1.5 font-mono tabular-nums">
+                    <i class="fa-regular fa-clock text-[10px] text-ink-faint" aria-hidden="true"></i>
                     <span id="headerClock">--:-- --</span>
-                </div>
+                </span>
 
-                <div class="w-6 h-6 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--c-chrome)] text-[10px] font-bold text-white"
+                      title="<?= htmlspecialchars($displayName) ?>">
                     <?= htmlspecialchars($initials) ?>
-                </div>
+                </span>
             </div>
+
+            <!-- Compact avatar when the clock is hidden on small screens -->
+            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--c-chrome)] text-[10px] font-bold text-white sm:hidden"
+                  title="<?= htmlspecialchars($displayName) ?>">
+                <?= htmlspecialchars($initials) ?>
+            </span>
         </div>
     </div>
 </header>

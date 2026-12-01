@@ -122,7 +122,9 @@ foreach ($byStatus as $key => $count) {
 }
 
 usort($statusFilters, static fn($a, $b) => $b['count'] <=> $a['count']);
-$statusFilters = array_slice($statusFilters, 0, 4);
+// Every status the account actually has stays filterable. Slicing to the top
+// four silently hid stages (e.g. "In transit") on accounts dominated by
+// completed work, which is exactly when a customer needs the filter.
 
 $hasFilters = $statusFilter !== '' || $search !== '';
 
@@ -142,21 +144,35 @@ foreach ($needsYou as $request) {
 
     if ($request['action_reason'] === 'quote_ready') {
         $attention[] = [
+            'tone'  => 'warning',
             'icon'  => 'fa-file-invoice-dollar',
-            'title' => 'Quote ready for ' . $request['code'],
-            'text'  => 'Review the estimate for ' . $lane . ' and tell us whether to proceed.',
+            'title' => 'Quote ready · ' . $request['code'],
+            'meta'  => $lane . ' · requested ' . $request['created_human'],
+            'cta'   => 'Review quote',
             'url'   => $request['url'],
         ];
     } elseif ($request['action_reason'] === 'pickup_passed') {
+        $days    = (int) ($request['overdue_days'] ?? 0);
+        $overdue = $days <= 0
+            ? 'pickup was today'
+            : ($days === 1 ? '1 day overdue' : $days . ' days overdue');
+
         $attention[] = [
+            'tone'  => 'critical',
             'icon'  => 'fa-calendar-xmark',
-            'title' => 'Pickup date passed for ' . $request['code'],
-            'text'  => 'Scheduled for ' . $request['pickup_date'] . ' and still '
-                . strtolower($request['status_label']) . '. Contact your agent to reschedule.',
+            'title' => 'Pickup date passed · ' . $request['code'],
+            'meta'  => $lane . ' · ' . $overdue,
+            'cta'   => 'Reschedule',
             'url'   => $request['url'],
         ];
     }
 }
+
+// Critical first: a missed pickup costs money, a quote review does not.
+$toneRank = ['critical' => 0, 'warning' => 1];
+usort($attention, static fn($a, $b) => ($toneRank[$a['tone']] ?? 2) <=> ($toneRank[$b['tone']] ?? 2));
+
+$criticalCount = count(array_filter($attention, static fn($item) => $item['tone'] === 'critical'));
 
 // ---- Next scheduled pickup ------------------------------------------------
 $upcoming = array_values(array_filter(
@@ -218,7 +234,7 @@ $kpis = [
             ? 'Nothing in progress'
             : ($activeCount === 1 ? '1 request in progress' : $activeCount . ' requests in progress'),
         'icon'  => 'fa-truck-fast',
-        'alert' => false,
+        'tone'  => 'neutral',
     ],
     [
         'label' => 'Needs your input',
@@ -227,14 +243,14 @@ $kpis = [
             ? 'Nothing waiting on you'
             : ($needsYouCount === 1 ? '1 thing to sort out' : $needsYouCount . ' things to sort out'),
         'icon'  => 'fa-circle-exclamation',
-        'alert' => $needsYouCount > 0,
+        'tone'  => $criticalCount > 0 ? 'critical' : ($needsYouCount > 0 ? 'warning' : 'neutral'),
     ],
     [
         'label' => 'Delivered',
         'value' => (string) $deliveredCount,
         'note'  => $deliveredCount === 1 ? '1 completed request' : $deliveredCount . ' completed requests',
         'icon'  => 'fa-circle-check',
-        'alert' => false,
+        'tone'  => 'neutral',
     ],
     [
         'label' => 'Next pickup',
@@ -243,6 +259,6 @@ $kpis = [
             ? $nextPickup['code'] . ' · ' . $nextPickup['destination']
             : 'Nothing scheduled',
         'icon'  => 'fa-calendar-check',
-        'alert' => false,
+        'tone'  => 'neutral',
     ],
 ];

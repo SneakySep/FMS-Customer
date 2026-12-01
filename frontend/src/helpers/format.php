@@ -93,57 +93,51 @@ if (!function_exists('format_money')) {
 
 if (!function_exists('inquiry_status_meta')) {
     /**
-     * Customer-facing label + colours for an inquiry status.
+     * Customer-facing label + semantic tone + icon for an inquiry status.
      *
-     * The backend stores snake_case internal stages; a customer should never
-     * read "qualifying". Unknown stages fall back to a neutral chip with the
-     * words title-cased rather than being hidden.
+     * Tone is the single source of colour truth: the view renders
+     * data-tone="..." and CSS owns every shade. Never return Tailwind class
+     * strings from here — that is how the old system drifted into a rainbow.
      *
-     * @return array{label:string,class:string,dot:string}
+     * Freight meaning:
+     *   success  delivered / closed won
+     *   info     in transit, booked, in review
+     *   warning  waiting on the customer or on a carrier/document
+     *   critical overdue / delayed / customs hold (derived, see request_display)
+     *   neutral  new, cancelled, closed-lost
+     *
+     * Unknown stages fall back to a neutral chip with the words title-cased
+     * rather than being hidden.
+     *
+     * @return array{label:string,tone:string,icon:string}
      */
     function inquiry_status_meta(?string $status): array
     {
         $key = strtolower(trim((string) $status));
 
-        // Colour policy (direction A): a neutral chip plus a 5px dot carries
-        // state. Amber is the ONLY tinted chip, and it means exactly one thing:
-        // this request is waiting on the customer. Blue and emerald live in the
-        // dot only, so a table of mixed statuses never turns into a rainbow.
         $map = [
-            'new'         => ['New',         'neutral',   'bg-slate-400'],
-            'qualifying'  => ['In review',   'neutral',   'bg-blue-500'],
-            'contacted'   => ['Contacted',   'neutral',   'bg-blue-500'],
-            'quoted'      => ['Quoted',      'attention', 'bg-amber-500'],
-            'negotiation' => ['Negotiating', 'attention', 'bg-amber-500'],
-            'booked'      => ['Booked',      'neutral',   'bg-blue-600'],
-            'in_progress' => ['In progress', 'neutral',   'bg-blue-600'],
-            'in_transit'  => ['In transit',  'neutral',   'bg-blue-600'],
-            'closed_won'  => ['Completed',   'neutral',   'bg-emerald-500'],
-            'closed_lost' => ['Closed',      'neutral',   'bg-slate-400'],
-            'cancelled'   => ['Cancelled',   'neutral',   'bg-slate-400'],
+            'new'         => ['New',         'neutral',  'fa-inbox'],
+            'qualifying'  => ['In review',   'info',     'fa-magnifying-glass'],
+            'contacted'   => ['Contacted',   'info',     'fa-comments'],
+            'quoted'      => ['Quote ready', 'warning',  'fa-file-invoice-dollar'],
+            'negotiation' => ['Negotiating', 'warning',  'fa-handshake'],
+            'booked'      => ['Booked',      'info',     'fa-calendar-check'],
+            'in_progress' => ['In transit',  'info',     'fa-truck-fast'],
+            'in_transit'  => ['In transit',  'info',     'fa-truck-fast'],
+            'closed_won'  => ['Delivered',   'success',  'fa-circle-check'],
+            'closed_lost' => ['Closed',      'neutral',  'fa-circle-xmark'],
+            'cancelled'   => ['Cancelled',   'neutral',  'fa-ban'],
         ];
 
         if (isset($map[$key])) {
-            [$label, $tone, $dot] = $map[$key];
+            [$label, $tone, $icon] = $map[$key];
         } else {
             $label = $key === '' ? 'Unknown' : ucwords(str_replace('_', ' ', $key));
             $tone  = 'neutral';
-            $dot   = 'bg-slate-400';
+            $icon  = 'fa-circle';
         }
 
-        $classes = [
-            // bg-slate-200/70 is mapped to the dark hover tone by dark.css, so
-            // the chip stays visible on a dark card without a dark: variant.
-            'neutral'   => 'bg-slate-200/70 text-slate-700 border-slate-200',
-            'attention' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
-        ];
-
-        return [
-            'label' => $label,
-            'tone'  => $tone,
-            'class' => $classes[$tone] ?? $classes['neutral'],
-            'dot'   => $dot,
-        ];
+        return ['label' => $label, 'tone' => $tone, 'icon' => $icon];
     }
 }
 
@@ -249,6 +243,7 @@ if (!function_exists('request_display')) {
         $hasEstimate = is_numeric($amount) && (float) $amount > 0;
 
         $pickup     = to_local_time($inquiry['pickup_datetime'] ?? null);
+        $eta        = to_local_time($inquiry['eta_datetime'] ?? null);
         $created    = to_local_time($inquiry['created_at'] ?? null);
         $isClosed   = in_array($statusKey, ['closed_won', 'closed_lost', 'cancelled'], true);
         $isActive   = !$isClosed;
@@ -261,6 +256,19 @@ if (!function_exists('request_display')) {
             $reason = 'quote_ready';
         } elseif ($pickupPast) {
             $reason = 'pickup_passed';
+        }
+
+        // Overdue is a cost event, not a nudge. Keep it separate from the
+        // status tone so a red badge still reads "Pickup overdue" rather than
+        // painting the word "In transit" red: the rail and the date carry the
+        // alert.
+        $rowTone = ($pickupPast && $meta['tone'] !== 'success') ? 'critical' : $meta['tone'];
+
+        // Days overdue, for the action queue's meta line.
+        $overdueDays = 0;
+
+        if ($pickupPast && $pickup !== null) {
+            $overdueDays = (int) floor((time() - $pickup->getTimestamp()) / 86400);
         }
 
         return [
@@ -277,12 +285,14 @@ if (!function_exists('request_display')) {
             'agent'          => trim((string) ($inquiry['assigned_agent_name'] ?? '')),
             'status_key'     => $statusKey,
             'status_label'   => $meta['label'],
-            'status_class'   => $meta['class'],
-            'status_dot'     => $meta['dot'],
+            'status_tone'    => $meta['tone'],
+            'status_icon'    => $meta['icon'],
+            'row_tone'       => $rowTone,
             'is_active'      => $isActive,
             'is_delivered'   => $statusKey === 'closed_won',
             'has_estimate'   => $hasEstimate,
             'amount_display' => $hasEstimate ? format_money($amount) : '—',
+            'amount_short'   => $hasEstimate ? number_format((float) $amount, 0) : '—',
             'created_raw'    => $inquiry['created_at'] ?? null,
             'created_human'  => format_relative($inquiry['created_at'] ?? null),
             'created_date'   => format_date($inquiry['created_at'] ?? null),
@@ -290,6 +300,13 @@ if (!function_exists('request_display')) {
             'pickup_date'    => $pickup ? $pickup->format('M j, Y') : '—',
             'pickup_short'   => $pickup ? $pickup->format('M j') : '—',
             'pickup_passed'  => $pickupPast,
+            'overdue_days'   => $overdueDays,
+            // ETA is optional: the live schema has no eta field yet, so this
+            // stays null and the views fall back to the pickup date rather
+            // than inventing a delivery estimate.
+            'has_eta'        => $eta !== null,
+            'eta_raw'        => $inquiry['eta_datetime'] ?? null,
+            'eta_display'    => $eta ? $eta->format('M j, Y') : null,
             'progress_step'  => $progress['step'],
             'progress_label' => $progress['label'],
             'terminal'       => $progress['terminal'],

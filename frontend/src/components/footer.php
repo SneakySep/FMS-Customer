@@ -1,6 +1,6 @@
-<footer class="bg-slate-950 text-slate-500 py-8 px-6 text-xs border-t border-white/10">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+<footer class="app-footer px-6 py-6">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
         <p>&copy; <?= date('Y') ?> Priority Handling Logistics Inc. All rights reserved.</p>
-        <p class="text-slate-600">Customer Portal</p>
+        <p>Customer Portal</p>
     </div>
 </footer>

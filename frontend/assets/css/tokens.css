@@ -1,0 +1,116 @@
+/* ==========================================================================
+   PRIORITY HANDLING — DESIGN TOKENS
+   --------------------------------------------------------------------------
+   Loaded FIRST by every page (portal + auth), before style.css.
+
+   Canonical value is HEX (design tools, Tailwind config). The matching HSL
+   triplet sits beside each hue that is also used with alpha, because CSS
+   needs `hsl(var(--token-hsl) / .12)` for tints.
+
+   Architecture:
+     :root      -> light theme, the default
+     html.dark  -> only the token values change; components never do
+
+   That means a component authored once works in both themes, and adding a
+   new utility can no longer "stay light" in dark mode the way the old
+   class-remapping approach in dark.css allowed.
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* ---- 60%: neutral field ------------------------------------------- */
+    --c-canvas:        #F6F8FB;  /* hsl(216  38%  97%)  page background      */
+    --c-surface:       #FFFFFF;  /* hsl(  0   0% 100%)  cards, table, header */
+    --c-inset:         #F1F5F9;  /* hsl(210  40%  96%)  wells, table head    */
+    --c-border-subtle: #EDF1F6;  /* hsl(213  33%  95%)  row dividers         */
+    --c-border:        #E2E8F0;  /* hsl(214  32%  91%)  card borders         */
+    --c-border-strong: #CBD5E1;  /* hsl(213  27%  84%)  inputs, focus base   */
+
+    /* ---- ink ----------------------------------------------------------- */
+    --c-text:          #0F172A;  /* hsl(222  47%  11%)  17.9:1 on white       */
+    --c-text-2:        #334155;  /* hsl(215  25%  27%)  10.4:1 on white       */
+    --c-text-muted:    #5B6B80;  /* hsl(214  17%  43%)   5.4:1 on white       */
+    --c-text-faint:    #94A3B8;  /* hsl(215  20%  65%)   decoration / icons   */
+
+    /* ---- 30%: chrome --------------------------------------------------- */
+    --c-chrome:        #0B0D10;  /* hsl(216  19%   5%)  sidebar rail         */
+    --c-chrome-raised: #15181D;  /* hsl(218  16%  10%)  profile plate        */
+    --c-chrome-line:   rgba(255, 255, 255, .10);
+    --c-chrome-text:   #C7CED8;  /* hsl(215  18%  81%)                        */
+    --c-chrome-muted:  #8A94A3;  /* hsl(216  12%  59%)                        */
+    --c-chrome-accent: #6EA0FF;  /* hsl(219 100%  72%)  active nav on black    */
+
+    /* ---- 10%: action --------------------------------------------------- */
+    --c-action:        #0066FF;  /* hsl(216 100%  50%)  white text 4.83:1     */
+    --c-action-hsl:    216 100% 50%;
+    --c-action-hover:  #0052CC;  /* hsl(216 100%  40%)  white text 6.82:1     */
+    --c-action-text:   #0047B3;  /* hsl(216 100%  35%)  links on light        */
+    --c-action-soft:   #E8F0FF;  /* hsl(219 100%  95%)                        */
+    --c-focus:         #0066FF;
+
+    /* ---- semantic · light ---------------------------------------------- */
+    --c-ok-bg:   #E9F9F0; --c-ok-fg:   #05603A; --c-ok-bd:   #B7E8CD; --c-ok-dot:   #12B76A;
+    --c-info-bg: #E8F1FF; --c-info-fg: #0B4A9E; --c-info-bd: #C2D8FF; --c-info-dot: #2F6BFF;
+    --c-warn-bg: #FFF6E5; --c-warn-fg: #8A4B00; --c-warn-bd: #FAD89B; --c-warn-dot: #F59E0B;
+    --c-crit-bg: #FDECEC; --c-crit-fg: #9B1C1C; --c-crit-bd: #F5C2C2; --c-crit-dot: #E5484D;
+    --c-neut-bg: #F1F5F9; --c-neut-fg: #334155; --c-neut-bd: #E2E8F0; --c-neut-dot: #94A3B8;
+
+    /* ---- type scale ---------------------------------------------------- */
+    --fs-label:  .6875rem;   /* 11px  uppercase labels only                 */
+    --fs-meta:   .75rem;     /* 12px  secondary, badges, table support      */
+    --fs-body:   .8125rem;   /* 13px  table primary, prose                  */
+    --fs-title:  1rem;       /* 16px  section titles                        */
+    --fs-page:   1.375rem;   /* 22px  page title                            */
+    --fs-metric: 1.75rem;    /* 28px  KPI value                             */
+
+    /* ---- geometry ------------------------------------------------------ */
+    --radius-card: 12px;
+    --radius-sm:   8px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+    --shadow-pop:  0 12px 32px -12px rgba(15, 23, 42, .28);
+}
+
+html.dark {
+    color-scheme: dark;
+
+    /* ---- neutral field ------------------------------------------------- */
+    --c-canvas:        #0B0D10;  /* hsl(216  19%   5%) */
+    --c-surface:       #14171C;  /* hsl(218  17%   9%) */
+    --c-inset:         #0F1216;  /* hsl(214  19%   7%) */
+    --c-border-subtle: rgba(255, 255, 255, .06);
+    --c-border:        rgba(255, 255, 255, .10);
+    --c-border-strong: rgba(255, 255, 255, .18);
+
+    /* ---- ink ----------------------------------------------------------- */
+    --c-text:          #E6E9EE;  /* hsl(218  19%  92%) */
+    --c-text-2:        #B7C0CC;  /* hsl(214  17%  76%) */
+    --c-text-muted:    #8A94A3;  /* hsl(216  12%  59%) */
+    --c-text-faint:    #5C6673;
+
+    /* ---- chrome -------------------------------------------------------- */
+    --c-chrome:        #08090B;
+    --c-chrome-raised: #101216;
+    --c-chrome-line:   rgba(255, 255, 255, .09);
+    --c-chrome-text:   #C7CED8;
+    --c-chrome-muted:  #8A94A3;
+
+    /* ---- action -------------------------------------------------------- */
+    --c-action:        #0B5FFF;  /* fill: white text 5.13:1 */
+    --c-action-hsl:    219 100% 52%;
+    --c-action-hover:  #2F6BFF;
+    --c-action-text:   #6EA0FF;  /* links on dark: 6.96:1 */
+    --c-action-soft:   hsl(219 100% 52% / .16);
+    --c-focus:         #6EA0FF;
+
+    /* ---- semantic · dark ----------------------------------------------- */
+    --c-ok-bg:   hsl(152 82% 39% / .14); --c-ok-fg:   #6EE7B7; --c-ok-bd:   hsl(152 82% 39% / .32); --c-ok-dot:   #12B76A;
+    --c-info-bg: hsl(223 100% 59% / .16);--c-info-fg: #A9C4FF; --c-info-bd: hsl(223 100% 59% / .34);--c-info-dot: #2F6BFF;
+    --c-warn-bg: hsl(38 92% 50% / .14);  --c-warn-fg: #FCD34D; --c-warn-bd: hsl(38 92% 50% / .32); --c-warn-dot: #F59E0B;
+    --c-crit-bg: hsl(358 75% 59% / .15); --c-crit-fg: #FCA5A5; --c-crit-bd: hsl(358 75% 59% / .34);--c-crit-dot: #E5484D;
+    --c-neut-bg: hsl(215 20% 65% / .12); --c-neut-fg: #D5DCE6; --c-neut-bd: hsl(215 20% 65% / .22);--c-neut-dot: #94A3B8;
+
+    /* ---- geometry ------------------------------------------------------ */
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, .40);
+    --shadow-pop:  0 12px 30px -12px rgba(0, 0, 0, .65);
+}

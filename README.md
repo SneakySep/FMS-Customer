@@ -173,8 +173,9 @@ Get-ChildItem -Recurse frontend -Filter *.php | ForEach-Object { php -l $_.FullN
 ## Contributing
 
 Keep the layering: controllers fetch and expose variables, views only render.
-Match the colour policy in [frontend/README.md](frontend/README.md) — one
-interactive blue, amber only for attention, no decorative accent families.
+Match the token policy in [frontend/README.md](frontend/README.md) — all colour
+comes from `assets/css/tokens.css`; status is a semantic tone, not a colour
+picked in the view.
 
 CI lints every PHP file, byte-compiles the Python package and runs the backend
 pytest suite on each push.

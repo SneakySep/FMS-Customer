@@ -179,8 +179,10 @@ html.dark .text-slate-800 { color: var(--dm-text-secondary); }
 html.dark .text-slate-700 { color: var(--dm-text-secondary); }
 html.dark .text-slate-600 { color: var(--dm-text-muted); }
 html.dark .text-slate-500 { color: var(--dm-text-muted); }
-html.dark .text-slate-400 { color: var(--dm-text-muted); }
-html.dark .text-slate-300 { color: var(--dm-text-secondary); }
+/* Decoration only. Mapping these to --dm-text-secondary made chevrons and
+   KPI icons ~2x brighter than body copy, inverting the hierarchy. */
+html.dark .text-slate-400 { color: var(--dm-text-disabled); }
+html.dark .text-slate-300 { color: var(--dm-text-disabled); }
 
 /* ---- 5. Forms ----------------------------------------------------------- */
 html.dark input.bg-slate-50,
@@ -197,10 +199,12 @@ html.dark textarea.bg-white {
     border-color: var(--dm-border-strong);
     color: var(--dm-text);
 }
+/* Placeholder is text a customer reads before typing: it needs 4.5:1, so it
+   uses the muted tone, not the disabled one (3.7:1 on the inset surface). */
 html.dark input.bg-slate-50::placeholder,
 html.dark input.bg-gray-50::placeholder,
 html.dark input.bg-gray-100::placeholder,
-html.dark textarea.bg-slate-50::placeholder { color: var(--dm-text-disabled); }
+html.dark textarea.bg-slate-50::placeholder { color: var(--dm-text-muted); }
 
 /* ---- 6. Hover states ---------------------------------------------------- */
 html.dark .hover\:bg-slate-50:hover,

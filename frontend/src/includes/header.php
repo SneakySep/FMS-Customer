@@ -50,7 +50,9 @@ if ($initials === '') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Portal styles -->
+    <!-- Portal styles. tokens.css must load first: it defines the palette
+         every other stylesheet consumes. -->
+    <link rel="stylesheet" href="/assets/css/tokens.css">
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/portal.css">
     <!-- System-wide dark theme (loaded last so it wins on equal specificity) -->
@@ -58,7 +60,7 @@ if ($initials === '') {
 
     <?php include_once __DIR__ . '/tailwind_config.php'; ?>
 </head>
-<body class="bg-[#f8fafc] text-slate-800 font-sans antialiased h-screen overflow-hidden flex">
+<body class="flex h-screen overflow-hidden bg-canvas font-sans text-ink antialiased">
 
 <script>
     window.APP_CONFIG = {

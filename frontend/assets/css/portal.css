@@ -1,18 +1,40 @@
 /* ==========================================================================
-   CUSTOMER PORTAL - PORTAL-SPECIFIC STYLES
+   CUSTOMER PORTAL — COMPONENTS
    --------------------------------------------------------------------------
-   Loaded after style.css and before dark.css, so dark.css keeps the final say
-   on themed surfaces. Only things Tailwind cannot express cleanly live here.
+   Loaded after tokens.css + style.css, before dark.css. Everything here reads
+   a token, so no rule needs a dark variant: html.dark swaps the values.
 
    Contents:
-     1. Theme toggle button (matches the header pill)
-     2. Sidebar scrollbar + collapsed-rail handling
-     3. Fade-in used by auth error blocks
-     4. Reduced motion
+     1. Focus + numeric conventions
+     2. Theme toggle
+     3. Sidebar rail + labels
+     4. Cards and KPI tiles
+     5. Status badge
+     6. Footer
+     7. Motion (fade-in, reduced motion)
    ========================================================================== */
 
 
-/* ---- 1. Theme toggle button -------------------------------------------- */
+/* ---- 1. Focus + numerics ----------------------------------------------- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* Rates, tracking IDs, counts: never let digits change width. */
+.num,
+.tabular-nums {
+    font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.input::placeholder {
+    color: var(--c-text-muted);
+    opacity: 1;
+}
+
+
+/* ---- 2. Theme toggle ---------------------------------------------------- */
 .theme-toggle {
     display: inline-flex;
     align-items: center;
@@ -20,61 +42,153 @@
     width: 34px;
     height: 34px;
     border-radius: 9999px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #475569;
+    border: 1px solid var(--c-border);
+    background: var(--c-inset);
+    color: var(--c-text-2);
     transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 
 .theme-toggle:hover {
-    background: #f1f5f9;
-    color: #0f172a;
-}
-
-html.dark .theme-toggle {
-    border-color: var(--dm-border, rgba(255, 255, 255, .11));
-    background: var(--dm-inset, #121213);
-    color: var(--dm-text-secondary, #C5C5C8);
-}
-
-html.dark .theme-toggle:hover {
-    background: var(--dm-hover, #262628);
-    color: #ffffff;
+    background: var(--c-surface);
+    border-color: var(--c-border-strong);
+    color: var(--c-text);
 }
 
 
-/* ---- 2. Sidebar --------------------------------------------------------- */
-/* The rail is collapsed to w-20 with overflow-x-hidden, so labels must never
-   widen it. A slim scrollbar keeps the nav usable when it overflows. */
+/* ---- 3. Sidebar --------------------------------------------------------- */
+/* Labels are visible by default (mobile drawer + desktop). Between 768px and
+   1023px the rail is icon-only and expands on hover, where there is no room
+   for a permanent 16rem column. At >=1024px the labels are permanent: a
+   dashboard that greets you with five unlabelled icons is a memory test. */
+#sidebar {
+    width: 16rem;
+    transition: width .2s ease;
+}
+
+@media (min-width: 768px) {
+    #sidebar { width: 5rem; }
+    #sidebar:hover { width: 16rem; }
+}
+
+@media (min-width: 1024px) {
+    #sidebar,
+    #sidebar:hover { width: 16rem; }
+}
+
+.sidebar-label {
+    opacity: 1;
+    transition: opacity .15s ease;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .sidebar-label { opacity: 0; }
+    #sidebar:hover .sidebar-label { opacity: 1; }
+}
+
+/* The rail is overflow-x-hidden; a slim scrollbar keeps long nav usable. */
 #sidebar nav {
     scrollbar-width: thin;
     scrollbar-color: rgba(148, 163, 184, .35) transparent;
 }
 
-#sidebar nav::-webkit-scrollbar {
-    width: 6px;
-}
+#sidebar nav::-webkit-scrollbar { width: 6px; }
 
 #sidebar nav::-webkit-scrollbar-thumb {
     background: rgba(148, 163, 184, .3);
     border-radius: 9999px;
 }
 
-#sidebar nav::-webkit-scrollbar-track {
-    background: transparent;
-}
+#sidebar nav::-webkit-scrollbar-track { background: transparent; }
 
-/* The toggle button lives in the header, which is rendered outside <aside>,
-   so the open/closed state is driven by a class on <html> as well as the
-   utility already on the element. Keeps the overlay in sync on resize. */
+/* The toggle lives in the header, outside <aside>, so the overlay is hidden
+   from md up regardless of the state class. */
 @media (min-width: 768px) {
-    #sidebarOverlay {
-        display: none !important;
-    }
+    #sidebarOverlay { display: none !important; }
 }
 
 
-/* ---- 3. Fade-in (auth error block, banners) ---------------------------- */
+/* ---- 4. Cards and KPI tiles -------------------------------------------- */
+.card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.kpi {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 1rem;
+}
+
+.kpi[data-tone="warning"] {
+    border-left: 3px solid var(--c-warn-dot);
+}
+
+.kpi[data-tone="critical"] {
+    border-left: 3px solid var(--c-crit-dot);
+}
+
+.kpi[data-tone="warning"] .kpi-label { color: var(--c-warn-fg); }
+.kpi[data-tone="critical"] .kpi-label { color: var(--c-crit-fg); }
+
+
+/* ---- 5. Status badge ---------------------------------------------------- */
+/* Soft tint + high-contrast text. The dot is redundant encoding, never the
+   only channel: the label and icon always travel with it. */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    border: 1px solid;
+    font-size: var(--fs-meta);
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.badge > .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.badge[data-tone="success"]  { background: var(--c-ok-bg);   color: var(--c-ok-fg);   border-color: var(--c-ok-bd); }
+.badge[data-tone="info"]     { background: var(--c-info-bg); color: var(--c-info-fg); border-color: var(--c-info-bd); }
+.badge[data-tone="warning"]  { background: var(--c-warn-bg); color: var(--c-warn-fg); border-color: var(--c-warn-bd); }
+.badge[data-tone="critical"] { background: var(--c-crit-bg); color: var(--c-crit-fg); border-color: var(--c-crit-bd); }
+.badge[data-tone="neutral"]  { background: var(--c-neut-bg); color: var(--c-neut-fg); border-color: var(--c-neut-bd); }
+
+/* Exception rail: the only saturated colour inside the table. */
+tr[data-tone="critical"] > td:first-child {
+    box-shadow: inset 3px 0 0 var(--c-crit-dot);
+}
+
+/* Same rail on the action-queue rows, so severity survives colour-blindness
+   and grey-scale printing. */
+.queue-item[data-tone="critical"] {
+    box-shadow: inset 3px 0 0 var(--c-crit-dot);
+}
+
+
+/* ---- 6. Footer ---------------------------------------------------------- */
+/* A neutral strip, not a second chrome band: the near-black footer competed
+   with the rail and broke the 60/30 surface balance in light mode. */
+.app-footer {
+    background: var(--c-surface);
+    border-top: 1px solid var(--c-border-subtle);
+    color: var(--c-text-muted);
+    font-size: var(--fs-meta);
+}
+
+
+/* ---- 7. Motion ---------------------------------------------------------- */
 @keyframes portalFadeIn {
     from { opacity: 0; transform: translateY(-4px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -84,15 +198,11 @@ html.dark .theme-toggle:hover {
     animation: portalFadeIn .25s ease-out both;
 }
 
-
-/* ---- 4. Reduced motion ------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-    .animate-fade-in {
-        animation: none;
-    }
+    .animate-fade-in { animation: none; }
 
     #sidebar,
-    #sidebar * {
-        transition-duration: 0ms !important;
-    }
+    #sidebar *,
+    .card,
+    .kpi { transition-duration: 0ms !important; }
 }

@@ -126,7 +126,7 @@ html.dark textarea.bg-slate-50,
 html.dark textarea.bg-white { background-color: var(--dm-inset); border-color: var(--dm-border-strong); color: var(--dm-text); }
 html.dark input.bg-slate-50::placeholder,
 html.dark input.bg-gray-50::placeholder,
-html.dark textarea.bg-slate-50::placeholder { color: var(--dm-text-disabled); }
+html.dark textarea.bg-slate-50::placeholder { color: var(--dm-text-muted); }
 
 /* 5. Borders & dividers -------------------------------------------------- */
 html.dark .border-gray-100 { border-color: var(--dm-border-subtle); }

@@ -9,34 +9,34 @@
  */
 $initials = initials_from($sessionEmail);
 ?>
-<section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5">
-    <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+<section class="card p-4 sm:p-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
 
         <!-- Identity -->
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-            <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center text-xs font-extrabold shrink-0 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/30">
+        <div class="flex min-w-0 flex-1 items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-inset text-[12px] font-bold text-ink-mid">
                 <?= htmlspecialchars($initials) ?>
             </div>
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                    <p class="text-xs font-bold text-slate-800 truncate"><?= htmlspecialchars($firstName) ?></p>
-                    <span class="text-[8px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 shrink-0">
+                    <p class="truncate text-[13px] font-semibold text-ink"><?= htmlspecialchars($firstName) ?></p>
+                    <span class="shrink-0 rounded border border-line bg-inset px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
                         <?= htmlspecialchars($sessionRole) ?>
                     </span>
                 </div>
-                <p class="text-[10px] text-slate-500 truncate mt-0.5"><?= htmlspecialchars($sessionEmail) ?></p>
+                <p class="mt-0.5 truncate text-[12px] text-ink-muted"><?= htmlspecialchars($sessionEmail) ?></p>
             </div>
         </div>
 
-        <div class="hidden sm:block w-px h-9 bg-slate-100 shrink-0"></div>
+        <div class="hidden h-9 w-px shrink-0 bg-line sm:block"></div>
 
         <!-- Freight contact -->
         <div class="min-w-0 sm:w-56">
-            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Your freight contact</p>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">Your freight contact</p>
             <?php if ($accountAgent !== ''): ?>
-                <p class="mt-1 text-xs font-bold text-slate-800 truncate"><?= htmlspecialchars($accountAgent) ?></p>
+                <p class="mt-1 truncate text-[13px] font-semibold text-ink"><?= htmlspecialchars($accountAgent) ?></p>
             <?php else: ?>
-                <p class="mt-1 text-xs font-semibold text-slate-500">Assigned per request</p>
+                <p class="mt-1 text-[13px] font-medium text-ink-muted">Assigned per request</p>
             <?php endif; ?>
         </div>
     </div>
